@@ -388,3 +388,21 @@ button[data-fs-chip="true"]:focus-visible {
     border-color: var(--bs-primary, #00412E) !important;
 }
 
+/* Phase 3: ML diagnostics, LogViewer, and Agent UI */
+.faststrap-cm-cell {
+    min-width: 4.5rem;
+    transition: background-color 0.15s ease;
+}
+
+.faststrap-log-viewer-body {
+    line-height: 1.5;
+}
+
+.faststrap-tool-call-card summary::-webkit-details-marker {
+    display: none;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+

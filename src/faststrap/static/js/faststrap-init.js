@@ -567,6 +567,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    // OfflineBanner auto-toggle via navigator.onLine
+    const initOfflineBanners = (scope) => {
+        const update = () => {
+            const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+            document.querySelectorAll('[data-fs-offline-banner="true"]').forEach(el => {
+                el.classList.toggle('d-none', !isOffline);
+            });
+        };
+        if (!window.__fsOfflineBound) {
+            window.__fsOfflineBound = true;
+            window.addEventListener('online', update);
+            window.addEventListener('offline', update);
+        }
+        const hasBanner =
+            (scope.matches && scope.matches('[data-fs-offline-banner="true"]')) ||
+            (scope.querySelector && scope.querySelector('[data-fs-offline-banner="true"]'));
+        if (hasBanner) {
+            update();
+        }
+    };
+
     // Initialize all modules on DOMContentLoaded
     initBS(document);
     initToggleGroups(document);
@@ -581,6 +602,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTags(document);
     initSwapOnEvent(document);
     initMath(document);
+    initOfflineBanners(document);
 
     // HTMX support: Re-initialize on content swap.
     // Cross-version: uses FaststrapHtmx bridge so this fires on htmx 2
@@ -600,6 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initTags(scope);
         initSwapOnEvent(scope);
         initMath(scope);
+        initOfflineBanners(scope);
     };
     if (window.FaststrapHtmx) {
         window.FaststrapHtmx.onSwap(reinitAfterSwap);

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import math
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Collection, Iterator, Mapping
+from dataclasses import dataclass, field
 from typing import Any, Literal, cast
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -23,6 +25,115 @@ from .table import Table, TBody, TCell, THead, TRow, _normalize_table_data
 SortableDirection = Literal["asc", "desc"]
 ResponsiveType = Literal["sm", "md", "lg", "xl", "xxl"]
 MobileMode = Literal["scroll", "cards", "stack"] | None
+
+
+def _parse_positive_int(
+    raw: Any, default: int, *, minimum: int = 1, maximum: int | None = None
+) -> int:
+    try:
+        value = int(str(raw).strip())
+    except (TypeError, ValueError):
+        return default
+    if value < minimum:
+        return minimum
+    if maximum is not None and value > maximum:
+        return maximum
+    return value
+
+
+@dataclass(frozen=True)
+class DataTableState:
+    """Validated server-side query state for ``DataTable`` routes."""
+
+    sort: str | None = None
+    direction: SortableDirection = "asc"
+    search: str | None = None
+    page: int = 1
+    per_page: int = 25
+    filters: dict[str, str] = field(default_factory=dict)
+
+    @classmethod
+    def from_params(
+        cls,
+        params: Mapping[str, Any],
+        *,
+        allowed_sort: Collection[str] | None = None,
+        default_sort: str | None = None,
+        default_direction: SortableDirection = "asc",
+        search_param: str = "q",
+        default_per_page: int = 25,
+        max_per_page: int = 100,
+        filter_keys: Collection[str] | None = None,
+    ) -> DataTableState:
+        """Parse and validate table state from a query mapping."""
+        raw_sort = params.get("sort")
+        candidate_sort = str(raw_sort).strip() if raw_sort is not None else ""
+        if allowed_sort is not None:
+            allowed_set = {str(col) for col in allowed_sort}
+            if candidate_sort in allowed_set:
+                resolved_sort: str | None = candidate_sort
+            elif default_sort in allowed_set:
+                resolved_sort = default_sort
+            else:
+                resolved_sort = None
+        else:
+            resolved_sort = candidate_sort or default_sort
+
+        raw_dir = str(params.get("direction", default_direction)).strip().lower()
+        resolved_dir: SortableDirection = "desc" if raw_dir == "desc" else "asc"
+
+        raw_search = params.get(search_param)
+        resolved_search = str(raw_search).strip() if raw_search is not None else ""
+        search_val: str | None = resolved_search or None
+
+        page_val = _parse_positive_int(params.get("page"), 1, minimum=1)
+        per_page_val = _parse_positive_int(
+            params.get("per_page"),
+            default_per_page,
+            minimum=1,
+            maximum=max_per_page,
+        )
+
+        extracted_filters: dict[str, str] = {}
+        if filter_keys:
+            for key in filter_keys:
+                val = params.get(key)
+                if val is not None and str(val).strip():
+                    extracted_filters[str(key)] = str(val).strip()
+
+        return cls(
+            sort=resolved_sort,
+            direction=resolved_dir,
+            search=search_val,
+            page=page_val,
+            per_page=per_page_val,
+            filters=extracted_filters,
+        )
+
+    @classmethod
+    def from_request(
+        cls,
+        request: Any,
+        **kwargs: Any,
+    ) -> DataTableState:
+        """Parse validated ``DataTableState`` from a FastHTML/Starlette request or mapping."""
+        if isinstance(request, Mapping):
+            params: Mapping[str, Any] = request
+        else:
+            params = getattr(request, "query_params", {}) or {}
+        return cls.from_params(params, **kwargs)
+
+    def to_query_params(self, *, search_param: str = "q") -> dict[str, Any]:
+        """Convert state back into the DataTable query contract."""
+        return datatable_query_params(
+            sort=self.sort,
+            direction=self.direction,
+            search=self.search,
+            search_param=search_param,
+            filters=self.filters or None,
+            page=self.page,
+            per_page=self.per_page,
+        )
 
 
 def _stable_table_id(
@@ -739,9 +850,148 @@ def DataTable(
     return Div(*parts, **wrapper_attrs)
 
 
+def _row_to_dict(row: Any, columns: list[str] | None = None) -> dict[str, Any]:
+    if isinstance(row, Mapping):
+        return {str(k): v for k, v in row.items()}
+    mapping = getattr(row, "_mapping", None)
+    if isinstance(mapping, Mapping):
+        return {str(k): v for k, v in mapping.items()}
+    if columns:
+        return {col: getattr(row, col, None) for col in columns}
+    model_dump = getattr(row, "model_dump", None)
+    if callable(model_dump):
+        dumped = model_dump()
+        if isinstance(dumped, Mapping):
+            return {str(k): v for k, v in dumped.items()}
+    raw = getattr(row, "__dict__", {})
+    return {str(k): v for k, v in raw.items() if not str(k).startswith("_")}
+
+
+def datatable_from_query(
+    query: Any,
+    *,
+    session: Any | None = None,
+    columns: list[str] | None = None,
+    search_columns: list[str] | None = None,
+    state: DataTableState | None = None,
+    sort: str | None = None,
+    direction: SortableDirection = "asc",
+    search: str | None = None,
+    page: int = 1,
+    per_page: int = 25,
+    **datatable_kwargs: Any,
+) -> Div:
+    """Render a server-paginated ``DataTable`` from a SQLAlchemy/SQLModel query or Select.
+
+    Supports both SQLAlchemy 1.x/SQLModel ``Query`` objects and SQLAlchemy 2.x
+    ``Select`` statements (when ``session`` is provided). SQLAlchemy is imported
+    lazily so core Faststrap remains zero-ORM-dependency.
+    """
+    active_sort = state.sort if state is not None else sort
+    active_dir = state.direction if state is not None else direction
+    active_search = state.search if state is not None else search
+    active_page = state.page if state is not None else page
+    active_per_page = state.per_page if state is not None else per_page
+    active_filters = (
+        (state.filters or None) if state is not None else datatable_kwargs.pop("filters", None)
+    )
+
+    if active_page < 1:
+        raise ValueError(f"page must be >= 1, got {active_page}")
+    if active_per_page < 1:
+        raise ValueError(f"per_page must be >= 1, got {active_per_page}")
+
+    offset = (active_page - 1) * active_per_page
+
+    # Legacy/SQLAlchemy 1.x Query duck-type path (also works cleanly with mock queries)
+    if session is None and all(hasattr(query, attr) for attr in ("count", "offset", "limit")):
+        working = query
+        if active_search and search_columns and hasattr(working, "filter"):
+            try:
+                sa = importlib.import_module("sqlalchemy")
+                clauses = []
+                for col_name in search_columns:
+                    col_attr = getattr(working.column_descriptions[0]["entity"], col_name, None)
+                    if col_attr is not None:
+                        clauses.append(sa.cast(col_attr, sa.String).ilike(f"%{active_search}%"))
+                if clauses:
+                    working = working.filter(sa.or_(*clauses))
+            except Exception:
+                pass
+        total_rows = int(working.count())
+        if active_sort and hasattr(working, "order_by"):
+            try:
+                entity = working.column_descriptions[0]["entity"]
+                sort_col = getattr(entity, active_sort, None)
+                if sort_col is not None:
+                    working = working.order_by(
+                        sort_col.desc() if active_dir == "desc" else sort_col.asc()
+                    )
+            except Exception:
+                pass
+        raw_rows = list(working.offset(offset).limit(active_per_page).all())
+    else:
+        try:
+            sa = importlib.import_module("sqlalchemy")
+        except ImportError as exc:
+            msg = (
+                "DataTable.from_query() requires SQLAlchemy (or a Query object with "
+                "count/offset/limit). Install with `pip install sqlalchemy`."
+            )
+            raise ImportError(msg) from exc
+
+        if session is None:
+            raise ValueError("session is required when passing a SQLAlchemy Select statement")
+
+        stmt = query
+        if active_search and search_columns:
+            selected_cols = {col.key: col for col in getattr(stmt, "selected_columns", ())}
+            search_clauses = [
+                sa.cast(selected_cols[col_name], sa.String).ilike(f"%{active_search}%")
+                for col_name in search_columns
+                if col_name in selected_cols
+            ]
+            if search_clauses:
+                stmt = stmt.where(sa.or_(*search_clauses))
+
+        count_stmt = sa.select(sa.func.count()).select_from(stmt.order_by(None).subquery())
+        total_rows = int(session.scalar(count_stmt) or 0)
+
+        if active_sort:
+            selected_cols = {col.key: col for col in getattr(stmt, "selected_columns", ())}
+            if active_sort in selected_cols:
+                order_expr = (
+                    selected_cols[active_sort].desc()
+                    if active_dir == "desc"
+                    else selected_cols[active_sort].asc()
+                )
+                stmt = stmt.order_by(order_expr)
+
+        stmt = stmt.offset(offset).limit(active_per_page)
+        result = session.execute(stmt)
+        raw_rows = list(result.scalars().all() if hasattr(result, "scalars") else result.all())
+
+    records = [_row_to_dict(row, columns=columns) for row in raw_rows]
+    return DataTable(
+        records,
+        columns=columns,
+        pagination=True,
+        page=active_page,
+        per_page=active_per_page,
+        total_rows=total_rows,
+        sort=active_sort,
+        direction=active_dir,
+        search=active_search,
+        filters=active_filters,
+        **datatable_kwargs,
+    )
+
+
 DataTable.export_params = datatable_export_params  # type: ignore[attr-defined]
 DataTable.query_params = datatable_query_params  # type: ignore[attr-defined]
 DataTable.page_url = datatable_page_url  # type: ignore[attr-defined]
+DataTable.from_request = DataTableState.from_request  # type: ignore[attr-defined]
+DataTable.from_query = datatable_from_query  # type: ignore[attr-defined]
 
 
 def _mobile_presentation(

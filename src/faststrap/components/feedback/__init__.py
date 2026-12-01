@@ -26,6 +26,12 @@ from .notifications import (
     SuccessToast,
     WarningToast,
 )
+from .offline_pwa import (
+    OfflineBanner,
+    PendingChangesList,
+    SyncQueueBadge,
+    SyncStatusIndicator,
+)
 from .overlays import Popover, Tooltip
 from .placeholder import Placeholder, PlaceholderButton, PlaceholderCard
 from .progress import Progress, ProgressBar
@@ -48,7 +54,11 @@ __all__ = [
     "NotificationCenter",
     "NoticeToast",
     "NoticeAlert",
+    "OfflineBanner",
+    "PendingChangesList",
     "SuccessToast",
+    "SyncQueueBadge",
+    "SyncStatusIndicator",
     "ErrorToast",
     "WarningToast",
     "InfoToast",

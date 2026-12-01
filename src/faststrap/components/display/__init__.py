@@ -1,5 +1,13 @@
 """Display components."""
 
+from .agent_ui import (
+    AgentTrace,
+    EvalResultCard,
+    MessageThread,
+    ReasoningTimeline,
+    ThreadMessage,
+    ToolCallCard,
+)
 from .avatar import Avatar, AvatarGroup
 from .badge import Badge
 from .card import Card
@@ -9,7 +17,9 @@ from .collections import CollectionView, GridList, ListItem, ListView, ViewToggl
 from .data_card import DataCard
 from .data_table import (
     DataTable,
+    DataTableState,
     datatable_export_params,
+    datatable_from_query,
     datatable_page_url,
     datatable_query_params,
 )
@@ -18,10 +28,12 @@ from .figure import Figure
 from .file_preview import FilePreview
 from .image import Image
 from .kbd import Kbd
+from .log_viewer import LogViewer
 from .map_view import MapView
 from .markdown import Markdown, render_markdown
 from .math import Math
 from .mermaid import Mermaid
+from .ml_metrics import ConfusionMatrix
 from .result_card import ResultCard
 from .sheet import Sheet
 from .sse_target import SSETarget
@@ -37,6 +49,7 @@ from .timeline import Timeline, TimelineItem
 from .visual_cards import FlipCard, GlowCard, RevealCard, TiltCard
 
 __all__ = [
+    "AgentTrace",
     "Badge",
     "BadgeGroup",
     "Avatar",
@@ -47,12 +60,16 @@ __all__ = [
     "Chart",
     "CollectionView",
     "CodeBlock",
+    "ConfusionMatrix",
     "DataTable",
+    "DataTableState",
     "datatable_export_params",
+    "datatable_from_query",
     "datatable_page_url",
     "datatable_query_params",
     "DataCard",
     "EmptyState",
+    "EvalResultCard",
     "Figure",
     "FilePreview",
     "FlipCard",
@@ -62,13 +79,16 @@ __all__ = [
     "JsonViewer",
     "Kbd",
     "KeyValueList",
+    "LogViewer",
     "MapView",
     "Markdown",
     "render_markdown",
     "Math",
     "Mermaid",
+    "MessageThread",
     "ListItem",
     "ListView",
+    "ReasoningTimeline",
     "ResultCard",
     "RecordDetail",
     "RevealCard",
@@ -78,6 +98,8 @@ __all__ = [
     "Svg",
     "render_svg",
     "MetricCard",
+    "ThreadMessage",
+    "ToolCallCard",
     "TrendCard",
     "ViewToggle",
     "KPICard",
