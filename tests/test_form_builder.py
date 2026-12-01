@@ -7,9 +7,11 @@ from typing import Literal
 
 import pytest
 from fasthtml.common import to_xml
-from pydantic import BaseModel
 
 from faststrap import FormBuilder
+
+pydantic = pytest.importorskip("pydantic")
+BaseModel = pydantic.BaseModel
 
 
 class Role(Enum):
