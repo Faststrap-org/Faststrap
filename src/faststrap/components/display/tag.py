@@ -83,11 +83,18 @@ def Tag(
 
     # Remove button
     if removable:
+        light_surface = variant in {"light", "warning", "info"}
+        remove_cls = "btn-close ms-1" if light_surface else "btn-close btn-close-white ms-1"
+        remove_style = (
+            "font-size: 0.65em;"
+            if light_surface
+            else "font-size: 0.65em; filter: brightness(0) invert(1);"
+        )
         remove_attrs: dict[str, Any] = {
             "type": "button",
-            "cls": "btn-close btn-close-white ms-1",
+            "cls": remove_cls,
             "aria_label": "Remove",
-            "style": "font-size: 0.65em; filter: brightness(0) invert(1);",
+            "style": remove_style,
         }
         if on_remove:
             # Parse the on_remove string as HTMX attributes
@@ -132,6 +139,12 @@ def Chip(
     if removable and (href is not None or explicit_type or has_htmx_action):
         raise ValueError("removable chips cannot also be links or action controls")
     if href is not None:
+        if explicit_type and str(chip.attrs.get("type", "")).lower() in {
+            "button",
+            "submit",
+            "reset",
+        }:
+            raise ValueError("link chips cannot also specify a button type")
         chip.tag = "a"
         chip.attrs["href"] = href
     elif explicit_type or has_htmx_action or (selected and not removable):
@@ -229,12 +242,13 @@ def _parse_htmx_attrs(attr_string: str) -> dict[str, str]:
     if not attr_string:
         return result
 
-    # Simple parser for hx-*='value' pairs
+    # Simple parser for hx-*='value' or hx-*="value" pairs
     import re
 
-    pattern = r"(hx-\w+)='([^']*)'"
+    pattern = r"(hx-[\w-]+)\s*=\s*(?:'([^']*)'|\"([^\"]*)\")"
     for match in re.finditer(pattern, attr_string):
-        key, value = match.group(1), match.group(2)
+        key = match.group(1)
+        value = match.group(2) if match.group(2) is not None else match.group(3)
         # Convert hx_delete -> hx-delete for FastHTML
         attr_name = key.replace("_", "-")
         result[attr_name] = value

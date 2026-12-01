@@ -178,14 +178,18 @@
     white-space: normal;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
 }
 
 .faststrap-list-item-lines-3 .faststrap-list-item-title {
     white-space: normal;
     display: -webkit-box;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
 }
 
 .faststrap-list-item-subtitle,
@@ -215,6 +219,10 @@
     border: 1px solid var(--fs-surface-border, var(--bs-border-color));
     border-radius: var(--fs-surface-radius, 0.75rem);
     box-shadow: var(--fs-surface-shadow-sm, 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075));
+}
+
+.faststrap-data-table-card:not(.faststrap-list-item) {
+    padding: 0.875rem 1rem;
 }
 
 .faststrap-data-table-card-field {
@@ -302,6 +310,12 @@
     border-bottom: 1px solid var(--fs-surface-border, var(--bs-border-color));
 }
 
+.faststrap-mobile-toolbar-light {
+    color: var(--bs-dark, #212529);
+    background: var(--bs-light, #f8f9fa);
+    border-bottom: 1px solid var(--fs-surface-border, var(--bs-border-color));
+}
+
 .faststrap-mobile-toolbar-dark {
     color: var(--bs-white);
     background: var(--bs-dark);
@@ -322,25 +336,44 @@
 }
 
 .faststrap-snackbar-top {
+    top: 1rem;
     top: calc(1rem + env(safe-area-inset-top, 0px));
 }
 
 .faststrap-snackbar-bottom {
+    bottom: 1rem;
     bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (prefers-reduced-motion: reduce) {
     .faststrap-mobile-toolbar,
-    .faststrap-sticky-action-bar {
+    .faststrap-sticky-action-bar,
+    [data-fs-chip="true"] {
         transition: none !important;
     }
 }
 
 /* Faststrap Chip Styling */
 [data-fs-chip="true"] {
-    cursor: pointer;
     text-decoration: none;
     transition: all 0.15s ease;
+}
+
+a[data-fs-chip="true"],
+button[data-fs-chip="true"],
+[data-fs-chip="true"][hx-get],
+[data-fs-chip="true"][hx-post],
+[data-fs-chip="true"][hx-put],
+[data-fs-chip="true"][hx-patch],
+[data-fs-chip="true"][hx-delete] {
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+a[data-fs-chip="true"]:focus-visible,
+button[data-fs-chip="true"]:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
 }
 
 [data-fs-chip="true"].chip-lg {

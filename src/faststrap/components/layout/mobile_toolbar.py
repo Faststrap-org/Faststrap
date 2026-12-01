@@ -54,7 +54,7 @@ def MobileToolbar(
         "cls": merge_classes(
             "faststrap-mobile-toolbar d-flex align-items-center gap-2 px-3 py-2",
             f"faststrap-mobile-toolbar-{variant}",
-            "position-sticky top-0" if sticky else "",
+            "position-sticky top-0 z-2" if sticky else "",
             user_cls,
         ),
         "role": "banner",

@@ -54,7 +54,7 @@ def Snackbar(
         content.append(
             Button(
                 type="button",
-                cls="btn-close btn-close-white flex-shrink-0",
+                cls="btn-close flex-shrink-0",
                 data_bs_dismiss="alert",
                 aria_label="Dismiss notification",
             )

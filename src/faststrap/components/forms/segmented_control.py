@@ -77,14 +77,14 @@ def SegmentedControl(
     user_cls = kwargs.pop("cls", "")
     attrs: dict[str, Any] = {
         "cls": merge_classes(
-            "faststrap-segmented-control btn-group",
-            "flex-column" if orientation == "vertical" else "",
+            "faststrap-segmented-control",
+            "btn-group-vertical" if orientation == "vertical" else "btn-group",
             user_cls,
         ),
         "role": "group",
         "data_fs_segmented_control": "true",
     }
-    if name:
+    if name and hidden_input:
         attrs["data_fs_input_id"] = input_id
     attrs.update(convert_attrs(kwargs))
 

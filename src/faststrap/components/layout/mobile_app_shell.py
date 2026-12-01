@@ -13,10 +13,20 @@ from ...utils.attrs import convert_attrs
 from .safe_area import SafeArea
 
 
+def _is_sticky(value: Any) -> bool:
+    attrs = getattr(value, "attrs", None)
+    if not isinstance(attrs, dict):
+        return False
+    cls = str(attrs.get("class", attrs.get("cls", "")))
+    tokens = set(cls.split())
+    return "position-sticky" in tokens or "sticky-top" in tokens
+
+
 def _slot(value: Any, *, cls: str) -> Any | None:
     if value is None:
         return None
-    return Div(value, cls=cls)
+    slot_cls = merge_classes(cls, "position-sticky top-0 z-2" if _is_sticky(value) else "")
+    return Div(value, cls=slot_cls)
 
 
 @register(category="layout")

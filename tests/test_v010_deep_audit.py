@@ -605,3 +605,119 @@ def test_datatable_rejects_mobile_renderer_id_matching_wrapper() -> None:
             id="records",
             mobile_card_renderer=lambda row: Button(row["name"], id="records"),
         )
+
+
+def test_sticky_action_bar_avoids_py2_important_override_when_safe_area_enabled() -> None:
+    safe_xml = to_xml(StickyActionBar(Button("Save"), safe_area=True))
+    unsafe_xml = to_xml(StickyActionBar(Button("Save"), safe_area=False))
+    assert "pt-2 px-3" in safe_xml
+    assert "py-2" not in safe_xml
+    assert "py-2 px-3" in unsafe_xml
+
+
+def test_mobile_toolbar_light_variant_and_sticky_z_index() -> None:
+    css = (Path(__file__).parents[1] / "src/faststrap/static/css/faststrap-layouts.css").read_text(
+        encoding="utf-8"
+    )
+    assert ".faststrap-mobile-toolbar-light" in css
+    tb_xml = to_xml(MobileToolbar("Title", variant="light", sticky=True))
+    assert "faststrap-mobile-toolbar-light" in tb_xml
+    assert "position-sticky top-0 z-2" in tb_xml
+
+
+def test_mobile_app_shell_preserves_sticky_positioning_on_toolbar_slot() -> None:
+    shell_xml = to_xml(
+        MobileAppShell(
+            Div("Main"),
+            mobile_toolbar=MobileToolbar("Title", sticky=True),
+            breakpoint="lg",
+        )
+    )
+    assert 'class="d-lg-none position-sticky top-0 z-2"' in shell_xml
+
+
+def test_segmented_control_vertical_uses_btn_group_vertical_and_no_dangling_input_id() -> None:
+    vert_xml = to_xml(
+        SegmentedControl(
+            Button("Top"),
+            Button("Bottom"),
+            orientation="vertical",
+            name="view",
+            hidden_input=False,
+        )
+    )
+    assert "btn-group-vertical" in vert_xml
+    assert "btn-group " not in vert_xml
+    assert "flex-column" not in vert_xml
+    assert "data-fs-input-id" not in vert_xml
+
+    horiz_xml = to_xml(SegmentedControl(Button("Left"), Button("Right"), orientation="horizontal"))
+    assert "btn-group" in horiz_xml
+    assert "btn-group-vertical" not in horiz_xml
+
+
+def test_snackbar_dismiss_contrast_and_safe_area_fallbacks() -> None:
+    for variant in ("info", "success", "warning", "danger", "light", "dark"):
+        sb_xml = to_xml(Snackbar("Notice", variant=variant, dismissible=True))
+        assert "btn-close" in sb_xml
+        assert "btn-close-white" not in sb_xml
+
+    css = (Path(__file__).parents[1] / "src/faststrap/static/css/faststrap-layouts.css").read_text(
+        encoding="utf-8"
+    )
+    assert "top: 1rem;" in css
+    assert "bottom: 1rem;" in css
+
+
+def test_chip_and_tag_audit_edge_cases() -> None:
+    with pytest.raises(ValueError, match="link chips cannot also specify a button type"):
+        Chip("Conflict", href="/go", type="button")
+
+    for light_variant in ("light", "warning", "info"):
+        t_xml = to_xml(Tag("Filter", variant=light_variant, removable=True))
+        assert "btn-close" in t_xml
+        assert "btn-close-white" not in t_xml
+
+    dark_t_xml = to_xml(Tag("Filter", variant="primary", removable=True))
+    assert "btn-close-white" in dark_t_xml
+
+    double_quote_tag = to_xml(
+        Tag("Filter", removable=True, on_remove='hx-delete="/tags/1" hx-push-url="true"')
+    )
+    assert 'hx-delete="/tags/1"' in double_quote_tag
+    assert 'hx-push-url="true"' in double_quote_tag
+
+    css = (Path(__file__).parents[1] / "src/faststrap/static/css/faststrap-layouts.css").read_text(
+        encoding="utf-8"
+    )
+    assert 'button[data-fs-chip="true"]' in css
+    assert "border: 1px solid transparent;" in css
+    assert "prefers-reduced-motion: reduce" in css
+
+
+def test_datatable_stack_mode_wraps_listitems_in_role_list() -> None:
+    xml = to_xml(
+        DataTable(
+            [{"name": "Alice", "role": "Admin"}],
+            mobile_mode="stack",
+        )
+    )
+    assert 'role="list" class="faststrap-data-table-stack"' in xml
+    assert 'role="listitem"' in xml
+
+
+def test_datatable_search_input_has_accessible_label_and_includes_form_state() -> None:
+    xml = to_xml(
+        DataTable(
+            [{"name": "Alice"}],
+            searchable=True,
+            search_placeholder="Filter users...",
+            endpoint="/users",
+            filters={"team": "ops"},
+            sort="name",
+            pagination=True,
+            table_id="users-table",
+        )
+    )
+    assert 'aria-label="Filter users..."' in xml
+    assert 'hx-include="closest form"' in xml

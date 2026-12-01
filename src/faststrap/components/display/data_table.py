@@ -567,6 +567,7 @@ def DataTable(
             "name": search_param,
             "value": search or "",
             "placeholder": search_placeholder,
+            "aria_label": search_placeholder or "Search table",
             "cls": "form-control",
             "autocomplete": "off",
         }
@@ -577,6 +578,7 @@ def DataTable(
                     "hx_target": hx_target,
                     "hx_trigger": f"keyup changed delay:{search_debounce}ms",
                     "hx_swap": effective_hx_swap,
+                    "hx_include": "closest form",
                 }
             )
             if push_url:
@@ -819,7 +821,10 @@ def _mobile_presentation(
     if mode == "cards":
         content = GridList(*cards, min_width="100%", gap=2, cls="faststrap-data-table-cards")
     else:
-        content = Div(*cards, cls="faststrap-data-table-stack")
+        stack_attrs: dict[str, Any] = {"cls": "faststrap-data-table-stack"}
+        if records and card_renderer is None:
+            stack_attrs["role"] = "list"
+        content = Div(*cards, **stack_attrs)
     return Div(content, cls=f"d-{breakpoint}-none")
 
 

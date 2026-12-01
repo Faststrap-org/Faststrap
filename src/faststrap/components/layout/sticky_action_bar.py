@@ -32,7 +32,7 @@ def StickyActionBar(
     attrs: dict[str, Any] = {
         "cls": merge_classes(
             "faststrap-sticky-action-bar position-sticky bottom-0 z-1 border-top bg-body",
-            "py-2 px-3",
+            "pt-2 px-3" if safe_area else "py-2 px-3",
             "d-flex flex-column gap-2",
             stack_class,
             f"justify-content-{justify}",
