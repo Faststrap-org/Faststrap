@@ -15,16 +15,21 @@ from faststrap.presets import LoadingButton, multi_response
 
 
 def test_detect_htmx4():
-    app_default = FastHTML()
-    assert _detect_htmx4(app_default) is False
+    app_v2 = FastHTML(htmx4=False)
+    assert _detect_htmx4(app_v2) is False
 
-    app_v4 = FastHTML()
-    app_v4.hdrs.append(Script(src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.0/dist/htmx.min.js"))
+    app_v4 = FastHTML(htmx4=True)
     assert _detect_htmx4(app_v4) is True
+
+    app_custom_v4 = FastHTML(htmx4=False)
+    app_custom_v4.hdrs.append(
+        Script(src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.0/dist/htmx.min.js")
+    )
+    assert _detect_htmx4(app_custom_v4) is True
 
 
 def test_set_htmx_config_new_meta():
-    app = FastHTML()
+    app = FastHTML(htmx4=False)
     _set_htmx_config(app, extensions=["hx-sse", "hx-pending"])
     metas = [h for h in app.hdrs if getattr(h, "attrs", {}).get("name") == "htmx-config"]
     assert len(metas) == 1
@@ -33,7 +38,7 @@ def test_set_htmx_config_new_meta():
 
 
 def test_set_htmx_config_merge_existing():
-    app = FastHTML()
+    app = FastHTML(htmx4=False)
     app.hdrs.append(Meta(name="htmx-config", content=json.dumps({"metaCharacter": "-"})))
     _set_htmx_config(app, extensions=["my-ext"])
     metas = [h for h in app.hdrs if getattr(h, "attrs", {}).get("name") == "htmx-config"]
@@ -41,6 +46,14 @@ def test_set_htmx_config_merge_existing():
     content = json.loads(metas[0].attrs["content"])
     assert content["metaCharacter"] == "-"
     assert content["extensions"] == ["my-ext"]
+
+    app_v4 = FastHTML(htmx4=True)
+    _set_htmx_config(app_v4, extensions=["my-ext"])
+    metas_v4 = [h for h in app_v4.hdrs if getattr(h, "attrs", {}).get("name") == "htmx-config"]
+    assert len(metas_v4) == 1
+    content_v4 = json.loads(metas_v4[0].attrs["content"])
+    assert content_v4["metaCharacter"] == "-"
+    assert content_v4["extensions"] == ["my-ext"]
 
 
 def test_add_bootstrap_htmx4_options():
