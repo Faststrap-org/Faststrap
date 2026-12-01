@@ -9,10 +9,14 @@ from fasthtml.common import H1, A, Div, Form, Img, P
 
 from ..components.display.card import Card
 from ..components.layout.grid import Container
+from ..core._stability import stable
 from ..core.base import merge_classes
+from ..core.registry import register
 from ..utils.attrs import convert_attrs
 
 
+@register(category="layout")
+@stable
 def AuthLayout(
     *form_fields: Any,
     title: str = "Sign In",

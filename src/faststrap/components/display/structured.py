@@ -8,7 +8,7 @@ from typing import Any
 
 from fasthtml.common import H3, Code, Div, P, Pre, Span, ft
 
-from ...core._stability import beta
+from ...core._stability import stable
 from ...core.base import merge_classes
 from ...core.registry import register
 from ...utils.attrs import convert_attrs
@@ -34,7 +34,7 @@ def _normalize_items(items: KeyValueItems) -> list[tuple[str, Any]]:
 
 
 @register(category="display")
-@beta
+@stable
 def KeyValueList(
     items: KeyValueItems,
     *,
@@ -66,7 +66,7 @@ def KeyValueList(
 
 
 @register(category="display")
-@beta
+@stable
 def RecordDetail(
     items: KeyValueItems,
     *,
@@ -101,7 +101,7 @@ def RecordDetail(
 
 
 @register(category="display")
-@beta
+@stable
 def CodeBlock(
     code: str,
     *,
@@ -132,7 +132,7 @@ def CodeBlock(
 
 
 @register(category="display")
-@beta
+@stable
 def JsonViewer(
     data: Any,
     *,

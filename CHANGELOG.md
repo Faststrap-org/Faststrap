@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-01
+
+### Added
+
+- Added AST-based component signature and common-pitfall checks (`Col(cols=...)`, `Row(g=...)`, `Stack(vertical=...)`, `FormGroup("label", Input(...))`, `add_bootstrap()` inside handlers) to `faststrap doctor` (`--strict` / default diagnostics).
+- Registered `AuthLayout`, `DashboardLayout`, and `LandingLayout` in the component registry for complete `list_components()` / `list_component_metadata()` discovery.
+- Added comprehensive tests for `static_export.py`, `AuthLayout`, `DashboardLayout`, `LandingLayout`, `FormBuilder.from_pydantic()`, `faststrap doctor`, and optional Playwright browser/axe-core smoke checks (`tests/browser/`).
+
+### Changed
+
+- Graduated proven core primitives (`Stack`, `Cluster`, `Center`, `PageHeader`, `SectionHeader`, `KeyValueList`, `RecordDetail`, `CodeBlock`, `JsonViewer`, `FormSection`, `DashboardLayout`, `LandingLayout`) from `@beta` to `@stable`.
+- Updated `tests/test_htmx4_compat.py` to test `FastHTML(htmx4=False)` and `FastHTML(htmx4=True)` explicitly across FastHTML releases.
+
+### Fixed
+
+- `StickyActionBar(safe_area=True)`: replaced `py-2` with `pt-2` so Bootstrap's `.py-2 !important` no longer overrides `.faststrap-sticky-action-bar-safe` bottom safe-area inset padding.
+- `MobileToolbar` & `MobileAppShell`: added `.faststrap-mobile-toolbar-light` CSS surface rules, `z-2` layering for `sticky=True`, and sticky-slot propagation in `MobileAppShell._slot()`.
+- `SegmentedControl`: used `btn-group-vertical` for `orientation="vertical"` and omitted `data-fs-input-id` when `hidden_input=False`.
+- `Snackbar`: removed `btn-close-white` from Bootstrap `.alert-*` surfaces for contrast across light/pastel variants and added non-`env()` `1rem` fallbacks for top/bottom placements.
+- `Chip` & `Tag`: added `border: 1px solid transparent` and `:focus-visible` styles on interactive chips, restricted `cursor: pointer` to interactive chips, added `prefers-reduced-motion` transition guard, rejected `href` + button `type` conflicts, fixed `btn-close` contrast on `light`/`warning`/`info` tags, and expanded `_parse_htmx_attrs` for double quotes and hyphenated `hx-*` attributes.
+- `DataTable`: added `role="list"` to `.faststrap-data-table-stack` for `ListItem` rows, added padding to custom `mobile_card_renderer` cards, added `aria-label` to `searchable=True` inputs, and added `hx-include="closest form"` on endpoint-driven search inputs.
+- `ListItem`: added standard `line-clamp` and `overflow-wrap: anywhere` to 2- and 3-line clamped titles.
+
 ## [0.10.1] - 2026-10-20
 
 ### Added

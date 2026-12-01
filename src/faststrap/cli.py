@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import importlib
 import importlib.metadata
 import os
@@ -12,6 +13,35 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+_KNOWN_COMPONENT_PITFALLS: dict[tuple[str, str], str] = {
+    ("Col", "cols"): "Col has no 'cols'; use span=/sm=/md=/lg=/xl= on Col or cols= on Row.",
+    ("Col", "cols_sm"): "Col has no 'cols_sm'; use Col(sm=...) or Row(cols_sm=...).",
+    ("Col", "cols_md"): "Col has no 'cols_md'; use Col(md=...) or Row(cols_md=...).",
+    ("Col", "cols_lg"): "Col has no 'cols_lg'; use Col(lg=...) or Row(cols_lg=...).",
+    ("Col", "cols_xl"): "Col has no 'cols_xl'; use Col(xl=...) or Row(cols_xl=...).",
+    ("Col", "cols_xxl"): "Col has no 'cols_xxl'; use Col(xxl=...) or Row(cols_xxl=...).",
+    ("Row", "g"): "Row has no 'g'; use cls='g-3' for gutters.",
+    ("Row", "gx"): "Row has no 'gx'; use cls='gx-3'.",
+    ("Row", "gy"): "Row has no 'gy'; use cls='gy-3'.",
+    ("Stack", "vertical"): "Stack is always vertical; use Cluster for a horizontal row.",
+    ("DataTable", "page_size"): "DataTable has no 'page_size'; use per_page= with pagination=True.",
+    ("DataTable", "df"): "DataTable takes data as its first positional argument, not df=.",
+    ("Center", "text"): "Center has no 'text'; use text_center=.",
+    ("Toast", "duration"): "Toast uses delay= (ms) and autohide=, not duration=.",
+    ("AutoRefresh", "interval_ms"): "AutoRefresh uses interval= (ms), not interval_ms=.",
+    ("Feature", "desc"): "Feature uses description=, not desc=.",
+    ("ChartJS", "chart_type"): "ChartJS uses type=, not chart_type=.",
+    ("RingLoader", "text"): "RingLoader uses label=, not text=.",
+    ("PulseLoader", "text"): "PulseLoader uses label=, not text=.",
+    ("DotsLoader", "text"): "DotsLoader uses label=, not text=.",
+    ("LiveValidationField", "endpoint"): "LiveValidationField uses validate_url=, not endpoint=.",
+    (
+        "ConfirmDialog",
+        "trigger",
+    ): "ConfirmDialog has no trigger=; open it via data_bs_toggle/data_bs_target.",
+    ("Input", "type"): "Input uses input_type= rather than type=.",
+}
 
 
 @dataclass
@@ -218,6 +248,126 @@ def check_serve_in_serverless(root: Path) -> list[DoctorIssue]:
     return issues
 
 
+def _collect_faststrap_imports(tree: ast.AST) -> tuple[dict[str, str], dict[str, str]]:
+    """Map imported Faststrap callables and module aliases in an AST."""
+    local_names: dict[str, str] = {}
+    mod_aliases: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("faststrap"):
+            for alias in node.names:
+                if alias.name != "*":
+                    local_names[alias.asname or alias.name] = alias.name
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.startswith("faststrap"):
+                    mod_aliases[alias.asname or alias.name.split(".")[0]] = alias.name
+    return local_names, mod_aliases
+
+
+def _resolve_call_name(
+    func: ast.AST, local_names: dict[str, str], mod_aliases: dict[str, str]
+) -> str | None:
+    if isinstance(func, ast.Name):
+        return local_names.get(func.id)
+    if isinstance(func, ast.Attribute):
+        base = func.value
+        while isinstance(base, ast.Attribute):
+            base = base.value
+        if isinstance(base, ast.Name) and base.id in mod_aliases:
+            return func.attr
+    return None
+
+
+def check_component_signatures(root: Path) -> list[DoctorIssue]:
+    """Detect common silent-attribute mistakes and structural Faststrap pitfalls via AST."""
+    issues: list[DoctorIssue] = []
+    for file in _iter_python_files(root):
+        text = file.read_text(encoding="utf-8", errors="ignore")
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+
+        local_names, mod_aliases = _collect_faststrap_imports(tree)
+        if not local_names and not mod_aliases:
+            continue
+
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Call):
+                        sub_name = _resolve_call_name(sub.func, local_names, mod_aliases)
+                        if sub_name == "add_bootstrap":
+                            issues.append(
+                                DoctorIssue(
+                                    level="warn",
+                                    code="add-bootstrap-in-function",
+                                    message=(
+                                        f"{file}:{sub.lineno}: call add_bootstrap() once at "
+                                        "module startup, not inside a function or handler."
+                                    ),
+                                )
+                            )
+
+            if not isinstance(node, ast.Call):
+                continue
+            comp_name = _resolve_call_name(node.func, local_names, mod_aliases)
+            if not comp_name:
+                continue
+
+            if (
+                comp_name == "FormGroup"
+                and node.args
+                and isinstance(node.args[0], ast.Constant)
+                and isinstance(node.args[0].value, str)
+            ):
+                issues.append(
+                    DoctorIssue(
+                        level="warn",
+                        code="formgroup-arg-order",
+                        message=(
+                            f"{file}:{node.lineno}: FormGroup()'s first argument is the "
+                            "input control, not the label string (use label='...')."
+                        ),
+                    )
+                )
+
+            if comp_name == "add_bootstrap":
+                for kw in node.keywords:
+                    if (
+                        kw.arg == "components"
+                        and isinstance(kw.value, (ast.List, ast.Tuple))
+                        and any(
+                            isinstance(el, ast.Constant) and isinstance(el.value, str)
+                            for el in kw.value.elts
+                        )
+                    ):
+                        issues.append(
+                            DoctorIssue(
+                                level="warn",
+                                code="add-bootstrap-components-str",
+                                message=(
+                                    f"{file}:{node.lineno}: add_bootstrap(components=...) "
+                                    "expects component callables, not string paths."
+                                ),
+                            )
+                        )
+
+            for kw in node.keywords:
+                if not kw.arg:
+                    continue
+                hint = _KNOWN_COMPONENT_PITFALLS.get((comp_name, kw.arg))
+                if hint:
+                    issues.append(
+                        DoctorIssue(
+                            level="warn",
+                            code="component-kwarg-pitfall",
+                            message=f"{file}:{node.lineno}: {comp_name}({kw.arg}=...): {hint}",
+                        )
+                    )
+    return issues
+
+
 def run_doctor(path: str = ".") -> int:
     root = Path(path).resolve()
     all_issues = [
@@ -229,6 +379,7 @@ def run_doctor(path: str = ".") -> int:
         *check_static_mount_conflicts(root),
         *check_toast_container(root),
         *check_common_preset_misuse(root),
+        *check_component_signatures(root),
     ]
     if not all_issues:
         print("faststrap doctor: OK")

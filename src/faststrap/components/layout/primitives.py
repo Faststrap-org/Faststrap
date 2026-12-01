@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from fasthtml.common import Div
 
-from ...core._stability import beta
+from ...core._stability import stable
 from ...core.base import merge_classes
 from ...core.registry import register
 from ...core.theme import UNSET, resolve_defaults
@@ -33,7 +33,7 @@ def _merge_style(base: str, user_style: Any) -> str:
 
 
 @register(category="layout")
-@beta
+@stable
 def Stack(
     *children: Any,
     gap: int | str | None = UNSET,
@@ -64,7 +64,7 @@ def Stack(
 
 
 @register(category="layout")
-@beta
+@stable
 def Cluster(
     *children: Any,
     gap: int | str | None = UNSET,
@@ -100,7 +100,7 @@ def Cluster(
 
 
 @register(category="layout")
-@beta
+@stable
 def Center(
     *children: Any,
     min_height: str | None = UNSET,

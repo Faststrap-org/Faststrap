@@ -104,6 +104,9 @@ addopts = [
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
+markers = [
+    "browser: Playwright browser visual, layout, and accessibility smoke tests",
+]
 
 # ============================================================================
 # Type Checking Configuration

@@ -6,10 +6,10 @@
 
 ---
 
-## Current Status (latest tag: v0.9.1; v0.10.0 Mobile Wave is in progress)
+## Current Status (v0.10.2 — M1 Mobile Wave Shipped & Hardened)
 
-**179 registered UI components** in the current source tree across forms, display, feedback, navigation, layout, and patterns
-**The changelog's Unreleased section records the v0.10.0 Mobile Wave**
+**180+ registered UI components and layouts** in the current source tree across forms, display, feedback, navigation, layout, and patterns
+**`v0.10.0` / `v0.10.1` / `v0.10.2` delivered the M1 Mobile Wave, mobile DataTable modes, and Phase 1–2 hardening**
 **FastHTML 0.14.x & Dual-Engine HTMX Support (HTMX 2.x certified default + HTMX 4.0 opt-in)**  
 **Zero custom JavaScript required for core workflows**  
 **Optional integrations** for ChartJS, GSAP, and Markdown
@@ -23,8 +23,8 @@
 ### Overall Progress to v1.0
 
 ```text
- Latest tag:    v0.9.1
-UI registry:   179 components in the current source tree
+ Latest tag:    v0.10.2 (in release prep)
+UI registry:   180+ components & layouts in the current source tree
 Tests/coverage: use the current CI results
 Contributors:  15+/100 (15%)
 ```

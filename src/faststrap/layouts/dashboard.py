@@ -5,11 +5,13 @@ from typing import Any
 from fasthtml.common import A, Button, Div, Footer, Nav, Span
 
 from ..components.layout.grid import Container
-from ..core._stability import beta
+from ..core._stability import stable
+from ..core.registry import register
 from ..utils.attrs import convert_attrs
 
 
-@beta
+@register(category="layout")
+@stable
 def DashboardLayout(
     *content: Any,
     title: str = "Dashboard",

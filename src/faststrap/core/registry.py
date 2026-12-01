@@ -151,12 +151,14 @@ def get_components_by_pattern(
 def autodiscover() -> None:
     """Auto-discover and register all components."""
     try:
-        from faststrap import components
+        from faststrap import components, layouts
 
-        # Recursively import all component modules
-        for module_info in pkgutil.walk_packages(
-            components.__path__, prefix="faststrap.components."
-        ):
+        # Recursively import all component and layout modules
+        modules_to_walk = [
+            *pkgutil.walk_packages(components.__path__, prefix="faststrap.components."),
+            *pkgutil.walk_packages(layouts.__path__, prefix="faststrap.layouts."),
+        ]
+        for module_info in modules_to_walk:
             try:
                 # Safely access module name attribute
                 module_name = getattr(module_info, "name", None)

@@ -36,3 +36,39 @@ def test_list_components_and_get_component_remain_available() -> None:
 
 def test_register_is_available_from_top_level_for_custom_component_docs() -> None:
     assert callable(register)
+
+
+def test_layouts_are_discovered_and_core_primitives_are_stable() -> None:
+    from faststrap import (
+        AuthLayout,
+        Center,
+        Cluster,
+        CodeBlock,
+        DashboardLayout,
+        FormSection,
+        JsonViewer,
+        KeyValueList,
+        LandingLayout,
+        PageHeader,
+        RecordDetail,
+        Stack,
+    )
+
+    layout_names = set(list_components(category="layout"))
+    assert {"AuthLayout", "DashboardLayout", "LandingLayout"}.issubset(layout_names)
+
+    for comp in (
+        AuthLayout,
+        DashboardLayout,
+        LandingLayout,
+        Stack,
+        Cluster,
+        Center,
+        PageHeader,
+        KeyValueList,
+        RecordDetail,
+        CodeBlock,
+        JsonViewer,
+        FormSection,
+    ):
+        assert getattr(comp, "__faststrap_stability__", None) == "stable"

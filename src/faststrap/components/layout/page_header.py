@@ -6,14 +6,14 @@ from typing import Any
 
 from fasthtml.common import H1, Div, P, Span
 
-from ...core._stability import beta
+from ...core._stability import stable
 from ...core.base import merge_classes
 from ...core.registry import register
 from ...utils.attrs import convert_attrs
 
 
 @register(category="layout")
-@beta
+@stable
 def PageHeader(
     title: str,
     *,

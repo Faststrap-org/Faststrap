@@ -6,10 +6,13 @@ from pathlib import Path
 from faststrap.cli import (
     check_add_bootstrap_called,
     check_common_preset_misuse,
+    check_component_signatures,
     check_fasthtml_version,
     check_serve_in_serverless,
     check_serverless_cdn,
     check_toast_container,
+    run_doctor,
+    run_export,
 )
 
 
@@ -107,3 +110,39 @@ def test_doctor_serve_in_non_serverless_no_warning(tmp_path: Path, monkeypatch):
     )
     issues = check_serve_in_serverless(tmp_path)
     assert issues == []
+
+
+def test_doctor_component_signature_pitfalls(tmp_path: Path):
+    (tmp_path / "app.py").write_text(
+        "from faststrap import Col, Row, Stack, FormGroup, Input, add_bootstrap\n"
+        "def make_app(app):\n"
+        "    add_bootstrap(app, components=['/static/custom.css'])\n"
+        "layout = Row(Col('a', cols=12), g=3)\n"
+        "stack = Stack('a', vertical=False)\n"
+        "fg = FormGroup('Email', Input('email'))\n",
+        encoding="utf-8",
+    )
+    issues = check_component_signatures(tmp_path)
+    codes = {issue.code for issue in issues}
+    assert "component-kwarg-pitfall" in codes
+    assert "formgroup-arg-order" in codes
+    assert "add-bootstrap-in-function" in codes
+    assert "add-bootstrap-components-str" in codes
+    assert len(issues) == 6
+
+
+def test_doctor_component_signatures_clean_code(tmp_path: Path):
+    (tmp_path / "app.py").write_text(
+        "from faststrap import Col, Row, Cluster, FormGroup, Input, add_bootstrap\n"
+        "add_bootstrap(app, mode='auto')\n"
+        "layout = Row(Col('a', span=12, md=6), cols=1, cols_md=2, cls='g-3')\n"
+        "fg = FormGroup(Input('email', input_type='email'), label='Email')\n",
+        encoding="utf-8",
+    )
+    assert check_component_signatures(tmp_path) == []
+    assert run_doctor(str(tmp_path)) == 0
+
+
+def test_cli_run_export_errors_gracefully(tmp_path: Path):
+    assert run_export("invalid_spec", str(tmp_path / "out")) == 1
+    assert run_export("nonexistent_mod_xyz:app", str(tmp_path / "out")) == 1
