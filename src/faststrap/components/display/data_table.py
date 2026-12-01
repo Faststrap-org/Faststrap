@@ -117,10 +117,12 @@ class DataTableState:
         **kwargs: Any,
     ) -> DataTableState:
         """Parse validated ``DataTableState`` from a FastHTML/Starlette request or mapping."""
-        if isinstance(request, Mapping):
-            params: Mapping[str, Any] = request
+        if hasattr(request, "query_params"):
+            params: Mapping[str, Any] = getattr(request, "query_params", {}) or {}
+        elif isinstance(request, Mapping):
+            params = request
         else:
-            params = getattr(request, "query_params", {}) or {}
+            params = {}
         return cls.from_params(params, **kwargs)
 
     def to_query_params(self, *, search_param: str = "q") -> dict[str, Any]:

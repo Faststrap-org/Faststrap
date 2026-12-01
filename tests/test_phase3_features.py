@@ -29,6 +29,14 @@ class _DummyRequest:
         self.query_params = query_params
 
 
+class _MappingRequest(dict):  # type: ignore[type-arg]
+    """Simulates Starlette Request (HTTPConnection inherits from Mapping)."""
+
+    def __init__(self, query_params: dict[str, str]) -> None:
+        super().__init__(type="http", path="/items")
+        self.query_params = query_params
+
+
 class _FakeQuery:
     def __init__(self, rows: list[dict[str, object]]) -> None:
         self._rows = rows
@@ -81,6 +89,17 @@ def test_datatable_state_from_request_validates_and_clamps() -> None:
     assert params["sort"] == "created_at"
     assert params["q"] == "alice"
     assert params["status"] == "active"
+
+    # Starlette Request is a Mapping over ASGI scope; query_params must take precedence
+    starlette_like = _MappingRequest({"sort": "name", "direction": "desc", "task": "coding"})
+    st_state = DataTable.from_request(
+        starlette_like,
+        allowed_sort={"name"},
+        filter_keys={"task"},
+    )
+    assert st_state.sort == "name"
+    assert st_state.direction == "desc"
+    assert st_state.filters == {"task": "coding"}
 
 
 def test_datatable_from_query_supports_duck_typed_query() -> None:

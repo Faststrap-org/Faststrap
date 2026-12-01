@@ -19,6 +19,21 @@ from .gsap import (
     add_gsap,
     gsap_assets,
 )
+from .three import (
+    THREE_ADDONS_CDN_URL,
+    THREE_CDN_URL,
+    THREE_VERSION,
+    SceneCamera,
+    SceneLight,
+    SceneObject,
+    SimulationScene,
+    SimulationSpec,
+    ThreeCanvas,
+    ThreeGeometry,
+    ThreeLightKind,
+    add_three,
+    three_assets,
+)
 
 __all__ = [
     "CHARTJS_CDN_URL",
@@ -36,4 +51,17 @@ __all__ = [
     "MotionPreset",
     "add_gsap",
     "gsap_assets",
+    "THREE_ADDONS_CDN_URL",
+    "THREE_CDN_URL",
+    "THREE_VERSION",
+    "SceneCamera",
+    "SceneLight",
+    "SceneObject",
+    "SimulationScene",
+    "SimulationSpec",
+    "ThreeCanvas",
+    "ThreeGeometry",
+    "ThreeLightKind",
+    "add_three",
+    "three_assets",
 ]
