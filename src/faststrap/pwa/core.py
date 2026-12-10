@@ -4,7 +4,7 @@ import json
 from collections.abc import Sequence
 from typing import Any
 
-from fasthtml.common import Link, Meta, Script, Title
+from fasthtml.common import A, Link, Meta, Script, Title
 from starlette.responses import JSONResponse, Response
 
 from ..components.display.empty_state import EmptyState
@@ -15,6 +15,7 @@ from ..core.assets import (
     FASTSTRAP_CDN_CSS_FILES,
     _get_faststrap_cdn_version,
 )
+from ..utils.icons import Icon
 
 _DEFAULT_ICON_PATH = "/assets/icon.png"
 
@@ -522,11 +523,10 @@ def add_pwa(
             return (
                 Title("Offline - " + name),
                 EmptyState(
+                    icon=Icon("wifi-off", aria_hidden="true"),
                     title="No Internet Connection",
                     description="You are currently offline. Please check your connection and try again.",
-                    icon="wifi-slash",
-                    action_text="Retry",
-                    action_href=start_url,  # Try going home
-                    cls="min-vh-100 d-flex align-items-center justify-content-center",
+                    action=A("Retry", href=start_url, cls="btn btn-primary"),
+                    cls="min-vh-100 d-flex flex-column align-items-center justify-content-center px-3",
                 ),
             )

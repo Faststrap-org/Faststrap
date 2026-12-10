@@ -275,3 +275,20 @@ def test_pwa_push_foundation_enabled():
     assert 'const DEFAULT_PUSH_TITLE = "My App Notice";' in sw
     assert 'self.addEventListener("push"' in sw
     assert 'self.addEventListener("notificationclick"' in sw
+
+
+def test_pwa_offline_page_renders_vertical_icon_and_retry_button():
+    """The /offline fallback page should stack vertically with a real icon and Retry link."""
+    app = FastHTML()
+    add_pwa(app, start_url="/home", offline_page=True)
+
+    client = TestClient(app)
+    response = client.get("/offline")
+    assert response.status_code == 200
+    html = response.text
+    assert "flex-column" in html
+    assert "bi-wifi-off" in html
+    assert "wifi-slash" not in html
+    assert "No Internet Connection" in html
+    assert 'href="/home"' in html
+    assert ">Retry<" in html
