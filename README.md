@@ -929,6 +929,23 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ---
 
+## AI Coding Agent Skill (`faststrap-app-builder`)
+
+Building with an AI coding agent (Antigravity, Claude Code, Cursor, Codex, or Gemini CLI)? Install the official public **[Faststrap Skill](https://github.com/Faststrap-org/Faststrap-skill)** so your agent has Faststrap's component signatures, layout/theme rules, HTMX recipes, and automated verification scripts:
+
+```bash
+# Antigravity (global)
+git clone https://github.com/Faststrap-org/Faststrap-skill.git ~/.gemini/antigravity/skills/faststrap-app-builder
+
+# Claude Code (global)
+git clone https://github.com/Faststrap-org/Faststrap-skill.git ~/.claude/skills/faststrap-app-builder
+
+# Project-local
+git clone https://github.com/Faststrap-org/Faststrap-skill.git .agent/skills/faststrap-app-builder
+```
+
+---
+
 ## Documentation
 
 -  **Component Spec**: [COMPONENT_SPEC.md](COMPONENT_SPEC.md)
