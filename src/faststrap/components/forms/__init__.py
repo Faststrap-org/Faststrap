@@ -5,6 +5,7 @@ from .button import Button, CloseButton
 from .buttongroup import ButtonGroup, ButtonToolbar
 from .calendar_date_picker import CalendarDatePicker
 from .checks import Checkbox, Radio, Range, Switch
+from .copy_button import CopyButton
 from .date_range_picker import DateRangePicker
 from .errors import (
     FormErrorSummary,
@@ -36,6 +37,7 @@ from .toggle_group import ToggleGroup
 __all__ = [
     "Button",
     "CloseButton",
+    "CopyButton",
     "ButtonGroup",
     "ButtonToolbar",
     "Checkbox",

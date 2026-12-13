@@ -14,7 +14,7 @@ def test_toast_basic():
     assert "Test message" in html
     assert "toast" in html
     assert "toast-body" in html
-    assert 'role="alert"' in html
+    assert 'role="status"' in html
 
 
 def test_toast_with_title():
@@ -72,12 +72,34 @@ def test_toast_animation():
 
 
 def test_toast_aria_attributes():
-    """Toast has proper ARIA attributes."""
-    toast = Toast("Accessible")
-    html = to_xml(toast)
+    """Toast differentiates polite status updates from assertive alerts."""
+    polite_html = to_xml(Toast("Accessible"))
+    assert 'role="status"' in polite_html
+    assert 'aria-live="polite"' in polite_html
+    assert 'aria-atomic="true"' in polite_html
 
-    assert 'aria-live="assertive"' in html
-    assert 'aria-atomic="true"' in html
+    danger_html = to_xml(Toast("Failed", variant="danger"))
+    assert 'role="alert"' in danger_html
+    assert 'aria-live="assertive"' in danger_html
+
+
+def test_toast_dismissible_without_title():
+    """Toast without title still renders a close button unless dismissible=False."""
+    html = to_xml(Toast("Saved!", variant="success"))
+    assert "btn-close" in html
+    assert "btn-close-white" in html
+
+    no_close = to_xml(Toast("Saved!", dismissible=False))
+    assert "btn-close" not in no_close
+
+
+def test_simple_toast_preserves_style_and_reduced_motion_class():
+    """SimpleToast keeps z-index and animation when user passes custom style."""
+    html = to_xml(SimpleToast("Saved", duration=3000, style="color: red;"))
+    assert "faststrap-simple-toast" in html
+    assert "z-index: 9999" in html
+    assert "toastFadeOut" in html
+    assert "color: red" in html
 
 
 def test_toast_custom_classes():
@@ -216,3 +238,30 @@ def test_simple_toast_legacy_seconds_duration_warns_and_converts():
     with pytest.warns(DeprecationWarning, match="seconds"):
         html = to_xml(SimpleToast("Body", duration=2))
     assert "toastFadeOut 0.5s ease-in-out 2.0s forwards" in html
+
+
+def test_toast_response_standard_and_modern():
+    """toast_response supports both Bootstrap Toast and opt-in ModernToast OOB swaps."""
+    from fasthtml.common import Div
+
+    from faststrap.presets import toast_response
+
+    content, standard_toast = toast_response(Div("Updated"), "Saved!", variant="success")
+    std_html = to_xml(standard_toast)
+    assert 'hx-swap-oob="afterbegin:#toast-container"' in std_html
+    assert "text-bg-success" in std_html
+    assert "Saved!" in std_html
+
+    content2, modern_toast = toast_response(
+        Div("Updated"),
+        "Saved!",
+        variant="danger",
+        modern=True,
+        title="Error",
+        dedupe_key="save-err",
+    )
+    mod_html = to_xml(modern_toast)
+    assert 'hx-swap-oob="afterbegin:#toast-container"' in mod_html
+    assert "faststrap-modern-toast" in mod_html
+    assert 'data-fs-intent="error"' in mod_html
+    assert 'data-fs-dedupe-key="save-err"' in mod_html

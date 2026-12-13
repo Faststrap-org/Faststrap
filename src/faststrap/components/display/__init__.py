@@ -23,6 +23,7 @@ from .data_table import (
     datatable_page_url,
     datatable_query_params,
 )
+from .diff_viewer import DiffViewer
 from .empty_state import EmptyState
 from .figure import Figure
 from .file_preview import FilePreview
@@ -34,6 +35,8 @@ from .markdown import Markdown, render_markdown
 from .math import Math
 from .mermaid import Mermaid
 from .ml_metrics import ConfusionMatrix
+from .pdf_viewer import PdfEmbed, PdfViewer
+from .resource_list import ResourceList
 from .result_card import ResultCard
 from .sheet import Sheet
 from .sse_target import SSETarget
@@ -63,6 +66,7 @@ __all__ = [
     "ConfusionMatrix",
     "DataTable",
     "DataTableState",
+    "DiffViewer",
     "datatable_export_params",
     "datatable_from_query",
     "datatable_page_url",
@@ -89,9 +93,12 @@ __all__ = [
     "ListItem",
     "ListView",
     "ReasoningTimeline",
+    "ResourceList",
     "ResultCard",
     "RecordDetail",
     "RevealCard",
+    "PdfEmbed",
+    "PdfViewer",
     "Sheet",
     "StatusBadge",
     "SSETarget",

@@ -15,8 +15,8 @@ __license__ = "MIT"
 # Core functionality
 
 # Display
-# Presets (HTMX interaction helpers)
-from . import presets
+# Presets & Agents
+from . import agents, presets
 from .accessibility import FocusTrap, LiveRegion, SkipLink, VisuallyHidden
 from .components.display import (
     AgentTrace,
@@ -41,6 +41,7 @@ from .components.display import (
     DataCard,
     DataTable,
     DataTableState,
+    DiffViewer,
     EmptyState,
     EvalResultCard,
     Figure,
@@ -62,8 +63,11 @@ from .components.display import (
     Mermaid,
     MessageThread,
     MetricCard,
+    PdfEmbed,
+    PdfViewer,
     ReasoningTimeline,
     RecordDetail,
+    ResourceList,
     ResultCard,
     RevealCard,
     Sheet,
@@ -97,6 +101,7 @@ from .components.display import (
 # Feedback
 from .components.feedback import (
     Alert,
+    BulkActionBar,
     ConfirmAction,
     ConfirmDialog,
     DotsLoader,
@@ -147,6 +152,7 @@ from .components.forms import (
     CalendarDatePicker,
     Checkbox,
     CloseButton,
+    CopyButton,
     DateRangePicker,
     ExportButton,
     FileInput,
@@ -197,6 +203,7 @@ from .components.layout import (
     MobileToolbar,
     PageHeader,
     ParallaxSection,
+    ResponsiveVisibility,
     Row,
     SafeArea,
     SectionHeader,
@@ -205,6 +212,7 @@ from .components.layout import (
     Stack,
     StickyActionBar,
     Switcher,
+    TouchTarget,
 )
 
 # Navigation
@@ -225,11 +233,13 @@ from .components.navigation import (
     GlassNavItem,
     ListGroup,
     ListGroupItem,
+    MobileFilterSheet,
     Navbar,
     Pagination,
     ProfileDropdown,
     Scrollspy,
     SearchBar,
+    Sidebar,
     SidebarNavbar,
     SidebarNavItem,
     TabPane,
@@ -349,6 +359,7 @@ __all__ = [
     # Forms
     "Button",
     "CloseButton",
+    "CopyButton",
     "ButtonGroup",
     "ButtonToolbar",
     "Checkbox",
@@ -403,6 +414,7 @@ __all__ = [
     "ConfusionMatrix",
     "DataTable",
     "DataTableState",
+    "DiffViewer",
     "datatable_export_params",
     "datatable_from_query",
     "datatable_page_url",
@@ -429,8 +441,11 @@ __all__ = [
     "ListView",
     "ReasoningTimeline",
     "RecordDetail",
+    "ResourceList",
     "ResultCard",
     "RevealCard",
+    "PdfEmbed",
+    "PdfViewer",
     "Sheet",
     "MetricCard",
     "Svg",
@@ -459,6 +474,7 @@ __all__ = [
     "ViewToggle",
     "render_svg",
     "Alert",
+    "BulkActionBar",
     "DotsLoader",
     "ErrorPage",
     "ErrorDialog",
@@ -517,6 +533,8 @@ __all__ = [
     "StickyActionBar",
     "Switcher",
     "SplitPane",
+    "ResponsiveVisibility",
+    "TouchTarget",
     # Navigation
     "Accordion",
     "AccordionItem",
@@ -526,6 +544,7 @@ __all__ = [
     "Drawer",
     "ListGroup",
     "ListGroupItem",
+    "MobileFilterSheet",
     "Navbar",
     "BottomNav",
     "BottomNavItem",
@@ -534,6 +553,7 @@ __all__ = [
     "Scrollspy",
     "SearchBar",
     "ProfileDropdown",
+    "Sidebar",
     "SidebarNavbar",
     "SidebarNavItem",
     "Pagination",
@@ -556,7 +576,8 @@ __all__ = [
     "TestimonialSection",
     "PricingGroup",
     "PricingTier",
-    # Presets
+    # Presets & Agents
+    "agents",
     "presets",
     # SEO
     "SEO",

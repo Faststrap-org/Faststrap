@@ -1,6 +1,7 @@
 """Feedback components."""
 
 from .alert import Alert
+from .bulk_action_bar import BulkActionBar
 from .confirm import ConfirmAction, ConfirmDialog
 from .error_dialog import ErrorDialog
 from .error_page import ErrorPage
@@ -41,6 +42,7 @@ from .toast import SimpleToast, Toast, ToastContainer
 
 __all__ = [
     "Alert",
+    "BulkActionBar",
     "ConfirmAction",
     "ConfirmDialog",
     "DotsLoader",

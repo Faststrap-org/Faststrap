@@ -102,6 +102,7 @@ nav:
     - Composition: guides/composition.md
     - Stability Policy: guides/stability.md
     - Security: guides/security.md
+    - Agent Manifest & Tools: guides/agents.md
   - Deployment:
     - Overview: deployment/overview.md
     - Static Export: deployment/static-export.md
@@ -113,6 +114,10 @@ nav:
     - Split Architecture: deployment/split-architecture.md
   - Components:
     - Overview: components/index.md
+    - App Shell & Docs: components/app_shell_and_docs.md
+    - ML & Model Diagnostics: components/ml_diagnostics.md
+    - Agent UI: components/agent_ui.md
+    - Offline & PWA Status: components/offline_pwa.md
     - Forms:
       - Button: components/forms/button.md
       - Action Buttons: components/forms/action-buttons.md
@@ -287,6 +292,7 @@ nav:
   - Integrations:
     - GSAP Motion: integrations/gsap.md
     - ChartJS: integrations/chartjs.md
+    - Three.js: integrations/three.md
   - Roadmap:
     - Planned Data/ML Components:
       - Live Chart: roadmap/live_chart.md

@@ -1,5 +1,40 @@
 /* FastStrap ModernToast styles */
 
+.faststrap-modern-toast-stack {
+  max-width: min(26rem, calc(100vw - 1rem));
+  pointer-events: none;
+}
+
+.faststrap-modern-toast-stack > .faststrap-modern-toast {
+  pointer-events: auto;
+  width: min(24rem, calc(100vw - 2rem));
+}
+
+.faststrap-modern-toast-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  opacity: 0.85;
+  transform-origin: left center;
+  animation: faststrap-modern-toast-progress var(--fs-toast-duration, 4000ms) linear forwards;
+}
+
+.faststrap-modern-toast:hover .faststrap-modern-toast-progress,
+.faststrap-modern-toast:focus-within .faststrap-modern-toast-progress {
+  animation-play-state: paused;
+}
+
+@keyframes faststrap-modern-toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 /* ── Animations ───────────────────────────────────────────────────────── */
 
 .faststrap-modern-toast {
@@ -125,7 +160,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .faststrap-modern-toast,
-  .faststrap-modern-toast-exit {
+  .faststrap-modern-toast-exit,
+  .faststrap-modern-toast-progress {
     animation: none !important;
   }
 }

@@ -142,6 +142,8 @@ def ModernToast(
     position: str | None = UNSET,
     style: str | None = UNSET,
     on_dismiss: Any | None = None,
+    dedupe_key: str | None = None,
+    show_progress: bool = False,
     radius: RadiusToken | str | None = None,
     shadow: ShadowToken | str | None = None,
     title_cls: str = "",
@@ -221,7 +223,7 @@ def ModernToast(
     base_shadow_cls = shadow_class(shadow) or "shadow-lg"
     attrs: dict[str, Any] = {
         "cls": merge_classes(
-            "faststrap-modern-toast d-flex gap-3 border p-3",
+            "faststrap-modern-toast d-flex gap-3 border p-3 position-relative overflow-hidden",
             base_radius_cls,
             base_shadow_cls,
             f"faststrap-modern-toast-{resolved_style}",
@@ -240,6 +242,11 @@ def ModernToast(
         "data_fs_animation": animation,
         "data_fs_pause_on_hover": "true" if pause_on_hover else "false",
     }
+    if dedupe_key:
+        attrs["data_fs_dedupe_key"] = dedupe_key
+    if show_progress and duration_ms > 0:
+        attrs["data_fs_progress"] = "true"
+        attrs["style"] = f"--fs-toast-duration: {duration_ms}ms;"
     if dismissible:
         attrs["data_fs_dismiss"] = "true"
     dismiss_event = _browser_event_name(on_dismiss, parameter="on_dismiss")
@@ -319,6 +326,14 @@ def ModernToast(
             )
         )
 
+    if show_progress and duration_ms > 0:
+        parts.append(
+            Div(
+                cls=f"faststrap-modern-toast-progress bg-{c_bootstrap_color}",
+                aria_hidden="true",
+            )
+        )
+
     return Div(*parts, **attrs)
 
 
@@ -371,15 +386,15 @@ def ModernToastStack(
         "middle-center": "top-50 start-50 translate-middle",
         "middle-end": "top-50 end-0 translate-middle-y",
     }
-    offset_style = f"margin: {resolved_placement.offset}px;"
-    gap_cls = f"gap-{gap}"
+    offset_style = f"--fs-toast-offset: {resolved_placement.offset}px;"
+    gap_cls = f"gap-{gap}" if 0 <= gap <= 5 else "gap-2"
     if resolved_placement.gutter != 8:
         # An explicit gutter (px) takes precedence over the gap utility.
         gap_cls = ""
         offset_style += f" gap: {resolved_placement.gutter * 0.25}rem;"
     attrs: dict[str, Any] = {
         "cls": merge_classes(
-            "faststrap-modern-toast-stack position-fixed p-3 d-grid",
+            "faststrap-modern-toast-stack position-fixed d-grid",
             gap_cls,
             position_classes.get(resolved_placement.position, position_classes["bottom-right"]),
             user_cls,
@@ -388,7 +403,7 @@ def ModernToastStack(
         "data_fs_position": resolved_placement.position,
         "data_fs_max_visible": str(max_visible),
         "data_fs_gutter": str(resolved_placement.gutter),
-        "style": f"z-index: var(--fs-toast-z-index, 1080); {offset_style}",
+        "style": f"z-index: var(--fs-toast-z-index, 1080); padding: var(--fs-toast-offset, 16px); {offset_style}",
     }
     attrs.update(convert_attrs(kwargs))
     return Div(*toasts, **attrs)

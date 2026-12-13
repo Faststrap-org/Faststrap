@@ -12,6 +12,7 @@ from typing import Any
 
 from starlette.responses import Response
 
+from ..components.feedback.modern_toast import ModernToast
 from ..components.feedback.toast import Toast
 from ..core._stability import beta
 
@@ -203,6 +204,7 @@ def toast_response(
     message: str,
     variant: str = "success",
     toast_id: str = "toast-container",
+    modern: bool = False,
     **toast_kwargs: Any,
 ) -> Any:
     """Return content with an out-of-band toast notification.
@@ -249,12 +251,22 @@ def toast_response(
     """
 
     # Create toast with OOB swap
-    toast = Toast(
-        message,
-        variant=variant,  # type: ignore
-        hx_swap_oob=f"afterbegin:#{toast_id}",
-        **toast_kwargs,
-    )
+    if modern:
+        title = toast_kwargs.pop("title", variant.title())
+        toast = ModernToast(
+            title,
+            message,
+            intent=toast_kwargs.pop("intent", "error" if variant == "danger" else variant),
+            hx_swap_oob=f"afterbegin:#{toast_id}",
+            **toast_kwargs,
+        )
+    else:
+        toast = Toast(
+            message,
+            variant=variant,  # type: ignore
+            hx_swap_oob=f"afterbegin:#{toast_id}",
+            **toast_kwargs,
+        )
 
     # Return both content and OOB toast
     # HTMX will swap content into target AND toast into container

@@ -518,13 +518,13 @@ These should remain lightweight, HTML-first, and dependency-free where possible.
 | `Stack` | Complete | Vertical layout primitive for repeated `d-flex flex-column gap-*` patterns. |
 | `Cluster` | Complete | Horizontal wrapping layout primitive for toolbar/action/filter rows. |
 | `Center` | Complete | Centering primitive for empty states, auth shells, and focused panels. |
-| `Sidebar` | Planned | App-shell primitive distinct from `SidebarNavbar`; pairs a fixed/sidebar region with scrollable main content. |
+| `Sidebar` | Complete | App-shell primitive distinct from `SidebarNavbar`; pairs a fixed/sidebar region with scrollable main content. |
 | `SplitPane` | Complete | Shipped in v0.9.0 as a two-pane editor/inspector/master-detail layout. |
-| `PdfEmbed` / `PdfViewer` | Planned | Basic iframe/object PDF display with download fallback; no PDF.js in core. |
+| `PdfEmbed` / `PdfViewer` | Complete | Basic iframe/object PDF display with download fallback; no PDF.js in core. |
 | `CodeBlock` | Complete | Developer/docs/AI app primitive for displaying code snippets. |
 | `JsonViewer` | Complete | Useful for APIs, ML outputs, agent traces, and config dashboards. |
 | `KeyValueList` | Complete | Common metadata/detail display pattern. |
-| `LogViewer` | Planned | Useful for jobs, deployment logs, agent runs, and ML training logs. |
+| `LogViewer` | Complete | Useful for jobs, deployment logs, agent runs, and ML training logs. |
 | `FormSection` | Complete | Groups related fields with title, description, and optional divider. |
 | `FilePreview` | Complete | Shipped in v0.9.0 with preview and download fallback behavior. |
 | `DataCard` / `RecordDetail` | Complete | Both are available in the current source tree. |
@@ -532,7 +532,7 @@ These should remain lightweight, HTML-first, and dependency-free where possible.
 | `Switcher` | Complete | Shipped in v0.9.0 as a responsive layout primitive. |
 | `SearchBar` | Complete | Shipped in v0.9.0 with optional HTMX suggestions. |
 | `ProfileDropdown` | Complete | Shipped in v0.9.0. |
-| `ResourceList` | Planned | Entity list pattern with icon/avatar/status/action support. |
+| `ResourceList` | Complete | Entity list pattern with icon/avatar/status/action support. |
 
 ### Core Track: Interaction Presets
 
@@ -540,9 +540,9 @@ These should stay HTMX-first and dependency-free.
 
 | Candidate | Status | Rationale |
 |-----------|--------|-----------|
-| `Debounce` | Planned | Small helper for consistent `delay:Xms changed` HTMX triggers. |
-| `ConfirmPrompt` | Planned | Cleanly applies `hx-confirm` to actions without custom JavaScript. |
-| `SwapOnEvent` | Planned | Trigger HTMX swaps from custom client events. |
+| `Debounce` | Complete | Small helper for consistent `delay:Xms changed` HTMX triggers (`faststrap.presets`). |
+| `ConfirmPrompt` | Complete | Cleanly applies `hx-confirm` to actions without custom JavaScript (`faststrap.presets`). |
+| `SwapOnEvent` | Complete | Trigger HTMX swaps from custom client events (`faststrap.presets`). |
 | `PollUntil` | Complete | Poll job/status endpoints until final replacement markup appears; high value for queues and ML jobs. |
 
 ### Data Science and ML Track
@@ -563,7 +563,7 @@ focus on richer Plotly/Altair/Vega-style interaction.
 | `ArtifactList` | Planned | Files/checkpoints/reports produced by jobs or model runs. |
 | `TrainingProgress` | Planned | Epoch/progress/metric trend summary for ML jobs. |
 | `PredictionResult` | Planned | Human-readable model output with confidence and explanation slots. |
-| `ConfusionMatrix` | Planned optional/core-adjacent | Useful ML diagnostic display that can start as a table/heatmap without new dependencies. |
+| `ConfusionMatrix` | Complete | Zero-dependency accessible HTML heatmap table for classification diagnostics. |
 
 ### Optional `faststrap[plots]` Scope
 
@@ -583,16 +583,16 @@ so agents do not need to rely on brittle screenshot/click workflows.
 
 | Candidate | Status | Rationale |
 |-----------|--------|-----------|
-| `faststrap[agents]` | Planned optional extra | Keeps agent tooling opt-in and out of the zero-JS/default core. |
-| `AgentManifest` | Planned | Generates a structured JSON description of routes, actions, forms, tables, and resources. |
-| `agent_action` | Planned | Python decorator for declaring structured actions callable by agents. |
-| `/.well-known/faststrap-agent.json` | Planned | Conventional discovery endpoint for capable agents. |
-| Form/table schema export | Planned | Allows agents to understand fields, filters, columns, and row actions. |
-| `AgentTrace` | Planned | Visual trace of agent steps and tool calls. |
-| `ToolCallCard` | Planned | Render one tool invocation/result pair. |
-| `MessageThread` | Planned | AI/chat thread display primitive. |
-| `ReasoningTimeline` | Planned | Timeline-style display for planning/evaluation steps. |
-| `EvalResultCard` | Planned | Compact display for eval scores, pass/fail status, and notes. |
+| `faststrap.agents` | Complete (zero-dep) | Built-in zero-dependency `faststrap.agents` module keeping agent discovery opt-in. |
+| `AgentManifest` | Complete | Generates a structured JSON description of routes, actions, forms, and tables. |
+| `agent_action` | Complete | Python decorator for declaring structured actions callable by agents. |
+| `/.well-known/faststrap-agent.json` | Complete | Conventional discovery endpoint mounted via `mount_agent_manifest(app)`. |
+| Form/table schema export | Complete | `export_form_schema()` and `export_table_schema()` expose fields, columns, filters, and sorting. |
+| `AgentTrace` | Complete | Visual trace of agent steps and tool calls. |
+| `ToolCallCard` | Complete | Render one tool invocation/result pair. |
+| `MessageThread` | Complete | AI/chat thread display primitive (`ThreadMessage` + `MessageThread`). |
+| `ReasoningTimeline` | Complete | Timeline-style display for planning/evaluation steps. |
+| `EvalResultCard` | Complete | Compact display for eval scores, pass/fail status, and notes. |
 
 Initial display primitives for this track:
 

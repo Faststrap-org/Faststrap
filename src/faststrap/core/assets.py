@@ -237,6 +237,13 @@ CUSTOM_STYLES_CSS = """
 .toast-fade-out {
   animation: toastFadeOut 0.5s ease-in-out forwards;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .faststrap-simple-toast,
+  .toast-fade-out {
+    animation: none !important;
+  }
+}
 """
 
 CUSTOM_STYLES = Style(CUSTOM_STYLES_CSS)

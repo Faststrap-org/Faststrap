@@ -19,10 +19,20 @@ document.addEventListener('DOMContentLoaded', () => {
         scope.querySelectorAll('[data-bs-toggle="popover"]')
              .forEach(el => new bootstrap.Popover(el));
         // Toasts
-        scope.querySelectorAll('.toast').forEach(el => {
+        const toasts = [];
+        if (scope && scope.matches && scope.matches('.toast')) {
+            toasts.push(scope);
+        }
+        if (scope && scope.querySelectorAll) {
+            scope.querySelectorAll('.toast').forEach(el => toasts.push(el));
+        }
+        toasts.forEach(el => {
             if (el.dataset.fsToastInit === 'true') return;
             el.dataset.fsToastInit = 'true';
             const delay = parseInt(el.dataset.bsDelay || '5000', 10);
+            el.addEventListener('hidden.bs.toast', () => {
+                if (document.body.contains(el)) el.remove();
+            }, { once: true });
             new bootstrap.Toast(el, { delay }).show();
         });
     };
@@ -588,6 +598,46 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // CopyButton clipboard handler
+    const initCopyButtons = (scope) => {
+        const buttons = [];
+        if (scope.matches && scope.matches('[data-fs-copy="true"]')) {
+            buttons.push(scope);
+        }
+        if (scope.querySelectorAll) {
+            scope.querySelectorAll('[data-fs-copy="true"]').forEach(btn => buttons.push(btn));
+        }
+        buttons.forEach(btn => {
+            if (btn.dataset.fsCopyInit === 'true') return;
+            btn.dataset.fsCopyInit = 'true';
+            btn.addEventListener('click', async () => {
+                let value = btn.dataset.fsCopyText || '';
+                if (!value && btn.dataset.fsCopyTarget) {
+                    const targetEl = document.querySelector(btn.dataset.fsCopyTarget);
+                    if (targetEl) {
+                        value = 'value' in targetEl && targetEl.value !== undefined
+                            ? String(targetEl.value)
+                            : (targetEl.textContent || '');
+                    }
+                }
+                if (!value || !navigator.clipboard || !navigator.clipboard.writeText) return;
+                try {
+                    await navigator.clipboard.writeText(value);
+                    const labelEl = btn.querySelector('[data-fs-copy-label="true"]');
+                    if (labelEl) {
+                        const orig = labelEl.textContent;
+                        const copied = btn.dataset.fsCopyCopiedLabel || 'Copied!';
+                        const timeout = parseInt(btn.dataset.fsCopyTimeout || '1800', 10);
+                        labelEl.textContent = copied;
+                        setTimeout(() => { labelEl.textContent = orig; }, timeout);
+                    }
+                } catch (_err) {
+                    // Ignore clipboard permission denials
+                }
+            });
+        });
+    };
+
     // Initialize all modules on DOMContentLoaded
     initBS(document);
     initToggleGroups(document);
@@ -603,6 +653,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initSwapOnEvent(document);
     initMath(document);
     initOfflineBanners(document);
+    initCopyButtons(document);
 
     // HTMX support: Re-initialize on content swap.
     // Cross-version: uses FaststrapHtmx bridge so this fires on htmx 2
@@ -623,10 +674,17 @@ document.addEventListener('DOMContentLoaded', () => {
         initSwapOnEvent(scope);
         initMath(scope);
         initOfflineBanners(scope);
+        initCopyButtons(scope);
     };
     if (window.FaststrapHtmx) {
         window.FaststrapHtmx.onSwap(reinitAfterSwap);
     } else if (document.body) {
         document.body.addEventListener('htmx:afterSwap', reinitAfterSwap);
+    }
+    if (document.body) {
+        document.body.addEventListener('htmx:oobAfterSwap', (evt) => {
+            const target = evt.detail?.target || evt.target || document;
+            reinitAfterSwap({ detail: { elt: target } });
+        });
     }
 });

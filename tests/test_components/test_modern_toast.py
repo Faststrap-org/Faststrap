@@ -158,8 +158,25 @@ def test_modern_toast_literal_error_loads_bootstrap_classes() -> None:
 
 def test_modern_toast_stack_gap_parameter() -> None:
     html = to_xml(ModernToastStack(ModernToast("x")))
-    assert "gap-8" in html
+    assert "gap-2" in html
+    assert "gap-8" not in html
+    assert "--fs-toast-offset: 16px" in html
     assert "gap:" not in html.split("style=")[1]  # default gutter uses the gap utility
+
+
+def test_modern_toast_dedupe_key_and_progress_bar() -> None:
+    html = to_xml(
+        ModernToast(
+            "Uploading",
+            duration=3000,
+            dedupe_key="upload-job",
+            show_progress=True,
+        )
+    )
+    assert 'data-fs-dedupe-key="upload-job"' in html
+    assert 'data-fs-progress="true"' in html
+    assert "--fs-toast-duration: 3000ms" in html
+    assert "faststrap-modern-toast-progress" in html
 
 
 def test_modern_toast_stack_gutter_override_adds_inline_gap() -> None:

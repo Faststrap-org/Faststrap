@@ -47,7 +47,7 @@ def SimpleToast(
     c_position = cfg.get("position", "top-right")
 
     # Build base classes (no alert-dismissible — close button removed for no-JS variant)
-    classes = ["alert", "fade", "show"]
+    classes = ["faststrap-simple-toast", "alert", "fade", "show"]
     if c_variant:
         classes.append(f"alert-{c_variant}")
     radius_cls = radius_class(radius)
@@ -101,8 +101,15 @@ def SimpleToast(
         else:
             attrs["style"] = style
 
-    # Convert remaining kwargs
+    # Convert remaining kwargs (merge user style instead of overwriting z-index/animation)
+    user_style = kwargs.pop("style", None)
     attrs.update(convert_attrs(kwargs))
+    if user_style:
+        if isinstance(user_style, dict):
+            user_style_str = "; ".join(f"{k}: {v}" for k, v in user_style.items())
+        else:
+            user_style_str = str(user_style).strip().rstrip(";")
+        attrs["style"] = f"{attrs['style'].rstrip(';')}; {user_style_str};"
 
     # Build toast structure
     parts = []
@@ -128,6 +135,7 @@ def Toast(
     autohide: bool | None = UNSET,
     delay: int | None = UNSET,
     animation: bool | None = UNSET,
+    dismissible: bool = True,
     radius: str | None = None,
     header_cls: str = "",
     body_cls: str = "",
@@ -144,6 +152,8 @@ def Toast(
         autohide: Whether Bootstrap auto-hides the toast.
         delay: Auto-hide delay in milliseconds.
         animation: Whether Bootstrap animates show/hide.
+        dismissible: Whether to render a close button (works with or without
+            ``title``).
         radius: Radius token (``sm``, ``md``, ``lg``, ``none``); ``None``
             keeps the default Bootstrap toast rounding.
         header_cls: Extra classes for the header row.
@@ -173,11 +183,14 @@ def Toast(
     user_cls = kwargs.pop("cls", "")
     all_classes = merge_classes(" ".join(classes), user_cls)
 
+    # Differentiate polite status updates from assertive alerts
+    is_assertive = c_variant in {"danger", "warning"}
+
     # Build attributes
     attrs: dict[str, Any] = {
         "cls": all_classes,
-        "role": "alert",
-        "aria-live": "assertive",
+        "role": "alert" if is_assertive else "status",
+        "aria-live": "assertive" if is_assertive else "polite",
         "aria-atomic": "true",
     }
 
@@ -194,30 +207,44 @@ def Toast(
     # Convert remaining kwargs
     attrs.update(convert_attrs(kwargs))
 
+    # Bootstrap's default close glyph is black; use the white variant on
+    # dark `text-bg-*` fills so it stays visible.
+    dark_variants = {"primary", "secondary", "success", "danger", "dark"}
+    close_cls = "btn-close"
+    if c_variant in dark_variants:
+        close_cls = merge_classes(close_cls, "btn-close-white")
+
     # Build toast structure
     parts = []
 
     if title:
-        # Bootstrap's default close glyph is black; use the white variant on
-        # dark `text-bg-*` fills so it stays visible.
-        dark_variants = {"primary", "secondary", "success", "danger", "dark"}
-        close_cls = "btn-close"
-        if c_variant in dark_variants:
-            close_cls = merge_classes(close_cls, "btn-close-white")
-        header = Div(
-            Strong(title, cls="me-auto"),
-            Button(
-                type="button",
-                cls=merge_classes(close_cls, close_button_cls),
-                data_bs_dismiss="toast",
-                aria_label="Close",
-            ),
-            cls=merge_classes("toast-header", header_cls),
+        header_children: list[Any] = [Strong(title, cls="me-auto")]
+        if dismissible:
+            header_children.append(
+                Button(
+                    type="button",
+                    cls=merge_classes(close_cls, close_button_cls),
+                    data_bs_dismiss="toast",
+                    aria_label="Close",
+                )
+            )
+        parts.append(Div(*header_children, cls=merge_classes("toast-header", header_cls)))
+        parts.append(Div(*children, cls=merge_classes("toast-body", body_cls)))
+    elif dismissible:
+        parts.append(
+            Div(
+                Div(*children, cls=merge_classes("toast-body", body_cls)),
+                Button(
+                    type="button",
+                    cls=merge_classes(close_cls, "me-2 m-auto", close_button_cls),
+                    data_bs_dismiss="toast",
+                    aria_label="Close",
+                ),
+                cls="d-flex",
+            )
         )
-        parts.append(header)
-
-    body = Div(*children, cls=merge_classes("toast-body", body_cls))
-    parts.append(body)
+    else:
+        parts.append(Div(*children, cls=merge_classes("toast-body", body_cls)))
 
     return Div(*parts, **attrs)
 

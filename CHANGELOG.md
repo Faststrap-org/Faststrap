@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Data / ML & Server-Side `DataTable` Ergonomics**: Added `DataTableState` (`from_params`, `from_request`, `to_query_params`), `DataTable.from_request()`, `DataTable.from_query()` / `datatable_from_query()`, `ConfusionMatrix`, and `LogViewer`.
+- **M2 Offline PWA Primitives**: Added `OfflineBanner` (auto-toggling via `navigator.onLine` + `online`/`offline` events), `SyncQueueBadge`, `SyncStatusIndicator`, and `PendingChangesList`.
+- **AI / Agent UI Primitives**: Added `ThreadMessage`, `MessageThread`, `ToolCallCard`, `AgentTrace`, `ReasoningTimeline`, and `EvalResultCard`.
+- **App-Shell, Document & Workflow Helpers**: Added `Sidebar`, `PdfViewer` (`PdfEmbed`), `ResourceList`, `CopyButton`, `DiffViewer`, and `BulkActionBar`.
+- **Mobile Refinements**: Added `MobileFilterSheet`, `TouchTarget`, and `ResponsiveVisibility`.
+- **Zero-Dependency Agent Protocol (`faststrap.agents`)**: Added `@agent_action`, `AgentManifest`, `build_agent_manifest()`, `mount_agent_manifest()` (`/.well-known/faststrap-agent.json`), `export_form_schema()`, and `export_table_schema()`.
+- **Experimental Three.js Integration (`faststrap.integrations.three`)**: Added opt-in `add_three()`, `three_assets()`, `ThreeCanvas`, `SimulationScene`, `SimulationSpec`, `SceneObject`, `SceneCamera`, and `SceneLight`.
+
+### Fixed
+
+- `DataTableState.from_request()`: Prioritized `request.query_params` over `isinstance(request, Mapping)` so Starlette `Request` objects (which inherit from `Mapping`) parse query parameters instead of ASGI `scope`.
+- `Theme`: Added missing Bootstrap 5.3 dark-mode CSS variables (`--bs-secondary-color`, `--bs-tertiary-bg-rgb`, etc.) to `_DARK_MODE_VARS` so `mode="auto"` maintains contrast in dark mode.
+- `add_pwa()`: Fixed the `/offline` fallback route to stack vertically (`flex-column`), render `Icon("wifi-off")`, and render a primary `Retry` link button.
+
 ## [0.10.2] - 2026-12-01
 
 ### Added

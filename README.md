@@ -17,7 +17,7 @@ FastStrap helps Python developers build production web apps, admin panels, analy
 FastHTML is amazing for building web apps in pure Python, but complete product and data interfaces still need a reliable UI layer. FastStrap fills that gap by providing:
 
 
-- **179 registered UI components**, plus HTMX presets, SEO/PWA helpers, and optional integrations
+- **203 registered UI components**, plus HTMX presets, SEO/PWA helpers, and optional integrations
 - **Product UI foundations** - Forms, navigation, layouts, modals, notifications, auth screens, and Bootstrap surfaces
 - **Dashboard and data-app tools** - DataTable, metric cards, KPI cards, charts, maps, polling, SSE helpers, Markdown, Mermaid, JSON, and code rendering
 - **HTMX Presets Module** - Ready-to-use patterns for search, lazy loading, polling, optimistic actions, geolocation, and server-sent events
@@ -292,7 +292,7 @@ modal = get_component("Modal")
 
 ## Available Components And Helpers
 
-Faststrap currently exposes **179 registered UI components** across forms, display, feedback, navigation, layout, and patterns, plus **22 HTMX preset helpers**, SEO/PWA helpers, accessibility helpers, core utilities, and optional integrations. Components are typed, HTMX-friendly, and follow Bootstrap conventions. Stability markers (`@stable`, `@beta`, `@experimental`) indicate API maturity.
+Faststrap currently exposes **203 registered UI components** across forms, display, feedback, navigation, layout, and patterns, plus **22 HTMX preset helpers**, SEO/PWA helpers, accessibility helpers, core utilities, and optional integrations. Components are typed, HTMX-friendly, and follow Bootstrap conventions. Stability markers (`@stable`, `@beta`, `@experimental`) indicate API maturity.
 
 ### Presets Module (21 Utilities)
 
@@ -595,7 +595,7 @@ Comprehensive examples organized by learning path:
 
 The latest tagged release is **v0.9.1**. The current source tree includes any follow-up work recorded under `[Unreleased]` in `CHANGELOG.md`.
 
-- **179 registered UI components** in the current source tree across forms, display, feedback, navigation, layout, and patterns.
+- **203 registered UI components** in the current source tree across forms, display, feedback, navigation, layout, and patterns.
 - **245 names in `faststrap.__all__`**, plus HTMX presets, SEO/PWA helpers, and optional integrations.
 - **Optional integrations** for Chart.js, GSAP, and Markdown (`pip install faststrap[markdown]` required for the `Markdown` display component).
 - **Discovery APIs** including `list_components()`, `find_components()`, `get_components_by_pattern()`, and `list_component_metadata()`.
@@ -801,7 +801,7 @@ Pagination(
 ```
 faststrap/
  src/faststrap/               # Library source
-    components/              # 179 registered UI components
+    components/              # 203 registered UI components
     core/                    # Assets, theme, registry, discovery, base primitives
     integrations/            # Optional ChartJS and GSAP integrations
     presets/                 # HTMX interaction/response helpers

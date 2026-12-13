@@ -9,12 +9,14 @@ from .mobile_toolbar import MobileToolbar
 from .page_header import PageHeader
 from .parallax import ParallaxSection
 from .primitives import Center, Cluster, Stack
+from .responsive_visibility import ResponsiveVisibility
 from .safe_area import SafeArea
 from .section_header import SectionHeader
 from .separator import Separator
 from .split_pane import SplitPane
 from .sticky_action_bar import StickyActionBar
 from .switcher import Switcher
+from .touch_target import TouchTarget
 
 __all__ = [
     "AspectRatio",
@@ -27,6 +29,7 @@ __all__ = [
     "PageHeader",
     "ParallaxSection",
     "Row",
+    "ResponsiveVisibility",
     "SectionHeader",
     "Separator",
     "Stack",
@@ -36,4 +39,5 @@ __all__ = [
     "StickyActionBar",
     "Switcher",
     "SplitPane",
+    "TouchTarget",
 ]
