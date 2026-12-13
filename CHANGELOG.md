@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-13
+
 ### Added
 
 - **Data / ML & Server-Side `DataTable` Ergonomics**: Added `DataTableState` (`from_params`, `from_request`, `to_query_params`), `DataTable.from_request()`, `DataTable.from_query()` / `datatable_from_query()`, `ConfusionMatrix`, and `LogViewer`.
@@ -15,13 +17,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **App-Shell, Document & Workflow Helpers**: Added `Sidebar`, `PdfViewer` (`PdfEmbed`), `ResourceList`, `CopyButton`, `DiffViewer`, and `BulkActionBar`.
 - **Mobile Refinements**: Added `MobileFilterSheet`, `TouchTarget`, and `ResponsiveVisibility`.
 - **Zero-Dependency Agent Protocol (`faststrap.agents`)**: Added `@agent_action`, `AgentManifest`, `build_agent_manifest()`, `mount_agent_manifest()` (`/.well-known/faststrap-agent.json`), `export_form_schema()`, and `export_table_schema()`.
-- **Experimental Three.js Integration (`faststrap.integrations.three`)**: Added opt-in `add_three()`, `three_assets()`, `ThreeCanvas`, `SimulationScene`, `SimulationSpec`, `SceneObject`, `SceneCamera`, and `SceneLight`.
+- **ModernToast Opt-In Enhancements**: Added `dedupe_key`, `show_progress`, and `toast_response(..., modern=True)` for server-rendered `ModernToast` OOB swaps.
 
 ### Fixed
 
 - `DataTableState.from_request()`: Prioritized `request.query_params` over `isinstance(request, Mapping)` so Starlette `Request` objects (which inherit from `Mapping`) parse query parameters instead of ASGI `scope`.
 - `Theme`: Added missing Bootstrap 5.3 dark-mode CSS variables (`--bs-secondary-color`, `--bs-tertiary-bg-rgb`, etc.) to `_DARK_MODE_VARS` so `mode="auto"` maintains contrast in dark mode.
 - `add_pwa()`: Fixed the `/offline` fallback route to stack vertically (`flex-column`), render `Icon("wifi-off")`, and render a primary `Retry` link button.
+- `Toast` & `SimpleToast`: Differentiated `role="status"` / `aria-live="polite"` vs `"alert"` / `"assertive"` by variant, added `dismissible: bool = True` for title-less `Toast`s, merged custom `style` on `SimpleToast`, added `prefers-reduced-motion` guard for `toastFadeOut`, cleaned up dismissed `.toast` nodes on `hidden.bs.toast`, and hooked `htmx:oobAfterSwap` in `faststrap-init.js`.
+- `ModernToast` & `ModernToastStack`: Fixed `gap-8` → `gap-2` and centering `--fs-toast-offset`, `stackQueues` cleanup on early dismiss/`dismissAll`, `focusout` `relatedTarget` check, `remaining <= 0` timer expiry, reduced-motion immediate removal, Pointer Events + axis-locked swipe with cancel reset, and `htmx:oobAfterSwap` initialization.
+- **Docs & Discovery Sync**: Wired 6 new component/guide pages into `mkdocs.yml`, updated component counts to `203` in `README.md` and `docs/components/index.md`, and regenerated `docs/llms.txt` and `docs/llms-full.txt`.
 
 ## [0.10.2] - 2026-12-01
 
