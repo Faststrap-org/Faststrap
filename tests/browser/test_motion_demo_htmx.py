@@ -43,7 +43,8 @@ def test_demo12_lifecycle_and_responsive_baseline(
     repo = Path(__file__).resolve().parents[2]
     app_file = tmp_path / "demo12_app.py"
     app_file.write_text(
-        textwrap.dedent(f"""
+        textwrap.dedent(
+            f"""
     import sys
     sys.path.insert(0, {str(repo / 'src')!r})
     from fasthtml.common import Button, Div, FastHTML, Script
@@ -89,7 +90,8 @@ def test_demo12_lifecycle_and_responsive_baseline(
     @app.get("/page2")
     def page2():
         return Div("Second page", id="page-content")
-    """),
+    """
+        ),
         encoding="utf-8",
     )
     port = _free_port()
@@ -177,12 +179,14 @@ def test_demo12_lifecycle_and_responsive_baseline(
             page.wait_for_function(
                 "document.querySelector('#morph-new')?.hasAttribute('data-fs-gsap-init')"
             )
-            page.evaluate("""() => {
+            page.evaluate(
+                """() => {
               window.__retainedMountsAfterSnapshot = 0;
               document.querySelector('#retained-motion').addEventListener('fs:gsap:mount', () => {
                 window.__retainedMountsAfterSnapshot++;
               });
-            }""")
+            }"""
+            )
             page.get_by_role("button", name="Navigate").click()
             page.get_by_text("Second page").wait_for()
             page.wait_for_url("**/page2")
