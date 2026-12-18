@@ -9,23 +9,18 @@ Toasts are lightweight, non-blocking notifications. They are designed to mimic t
 
 ## Quick Start
 
-In FastStrap, we use `SimpleToast` for the most common case: a simple text message with a variant color.
+Use `SimpleToast` for a small, CSS-only notification that fades after its configured duration. It does not render a close button. Use `Toast` when users need a clickable close control or Bootstrap's interactive toast behavior.
 
 <div class="component-preview">
   <div class="preview-header">Live Preview</div>
   <div class="preview-render" style="background: #f0f2f5;">
-    <div class="toast show align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
-      <div class="d-flex">
-        <div class="toast-body">
-          Success! Item added to cart.
-        </div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>
+    <div class="faststrap-simple-toast alert alert-success" role="alert">
+      <div>Success! Item added to cart.</div>
     </div>
   </div>
   <div class="preview-code" markdown>
 ```python
-SimpleToast("Success! Item added to cart.", variant="success")
+SimpleToast("Success! Item added to cart.", variant="success", duration=5000)
 ```
   </div>
 </div>
@@ -35,7 +30,7 @@ SimpleToast("Success! Item added to cart.", variant="success")
 ## Visual Examples & Use Cases
 
 ### 1. SimpleToast Variants
-Standard colors to communicate status.
+Standard colors to communicate status. These CSS-only notifications auto-fade and do not include a manual close button.
 
 !!! note "Code & Output"
     ```python
@@ -44,7 +39,7 @@ Standard colors to communicate status.
     ```
 
 ### 2. Full Control (Standard Toast)
-For rich content, headers, and custom timing, use the base `Toast` component.
+For a clickable close button, rich content, headers, and Bootstrap timing, use the base `Toast` component.
 
 !!! note "Code & Output"
 <div class="component-preview">
