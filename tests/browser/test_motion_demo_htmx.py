@@ -43,8 +43,7 @@ def test_demo12_lifecycle_and_responsive_baseline(
     repo = Path(__file__).resolve().parents[2]
     app_file = tmp_path / "demo12_app.py"
     app_file.write_text(
-        textwrap.dedent(
-            f"""
+        textwrap.dedent(f"""
     import sys
     sys.path.insert(0, {str(repo / 'src')!r})
     from fasthtml.common import Button, Div, FastHTML, Script
@@ -66,6 +65,7 @@ def test_demo12_lifecycle_and_responsive_baseline(
             Button("Append", hx_get="/append", hx_target="#append-list", hx_swap="beforeend"),
             Button("Morph", hx_get="/morph", hx_target="#morph-box", hx_swap={('innerMorph' if htmx == '4' else 'morphdom')!r}, **morph_ext),
             Button("Navigate", hx_get="/page2", hx_target="#page-content", hx_swap="innerHTML", hx_push_url="true"),
+            Div("Persistent header motion", id="retained-motion", **Gsap.fade_attrs()),
             Div("Initial page", id="page-content"),
             Card("Before", id="replace-box", **Gsap.fade_up_attrs()),
             Div(Card("Item 0", **Gsap.pop_attrs()), id="append-list"),
@@ -89,8 +89,7 @@ def test_demo12_lifecycle_and_responsive_baseline(
     @app.get("/page2")
     def page2():
         return Div("Second page", id="page-content")
-    """
-        ),
+    """),
         encoding="utf-8",
     )
     port = _free_port()
@@ -181,6 +180,7 @@ def test_demo12_lifecycle_and_responsive_baseline(
             page.get_by_role("button", name="Navigate").click()
             page.get_by_text("Second page").wait_for()
             page.wait_for_url("**/page2")
+            assert page.locator("#retained-motion").get_attribute("data-fs-gsap-init") == "true"
             page.go_back()
             page.wait_for_function(
                 "location.pathname === '/' && !document.body.innerText.includes('Second page')"

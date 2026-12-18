@@ -127,6 +127,7 @@ window.gsap = {
   },
   registerPlugin() {},
   quickTo() { return () => {}; },
+  getProperty() { return 0; },
   context(fn) {
     const cleanups = [];
     const ctx = {
@@ -395,8 +396,7 @@ def outer():
             page.evaluate("() => window.FaststrapGsap.destroy(document.querySelector('#btn-play'))")
             page.click("#btn-play")
             assert page.evaluate("() => window.__fsTestStats.played") == 1
-            page.evaluate(
-                """() => {
+            page.evaluate("""() => {
               const el = document.createElement('div');
               el.id = 'missing-plugin';
               el.dataset.fsGsap = 'fade';
@@ -407,12 +407,10 @@ def outer():
               window.LatePlugin = { name: 'LatePlugin' };
               window.FaststrapGsap.init(el);
               window.__fsTestStats.latePluginMounted = el.dataset.fsGsapInit === 'true';
-            }"""
-            )
+            }""")
             assert page.evaluate("() => window.__fsTestStats.missingPluginVisible") is True
             assert page.evaluate("() => window.__fsTestStats.latePluginMounted") is True
-            page.evaluate(
-                """() => {
+            page.evaluate("""() => {
               const add = (id, attrs) => {
                 const el = document.createElement(id === 'real-flip' ? 'div' : 'div');
                 el.id = id;
@@ -442,8 +440,7 @@ def outer():
               window.__fsTestStats.helperMounts = helperNodes.map(el => [el.id, el.dataset.fsGsapInit === 'true']);
               window.__fsTestStats.flipPlayed = window.__fsFlipStats.played;
               window.__fsTestStats.customEaseCreated = window.CustomEase.created;
-            }"""
-            )
+            }""")
             assert all(
                 mounted
                 for _name, mounted in page.evaluate("() => window.__fsTestStats.helperMounts")
@@ -456,8 +453,7 @@ def outer():
             assert page.evaluate("() => window.__fsTestStats.customEffectCleanups") == 1
             before_reduced = page.evaluate("() => window.__fsTestStats.tweens")
             page.emulate_media(reduced_motion="reduce")
-            page.evaluate(
-                """() => {
+            page.evaluate("""() => {
               const el = document.createElement('div');
               el.id = 'reduced-motion';
               el.dataset.fsGsap = 'fade';
@@ -473,14 +469,12 @@ def outer():
               document.body.appendChild(malformed);
               window.FaststrapGsap.init(malformed);
               window.__fsTestStats.malformedStillMounted = malformed.dataset.fsGsapInit === 'true';
-            }"""
-            )
+            }""")
             assert page.evaluate("() => window.__fsTestStats.tweens") == before_reduced
             assert page.evaluate("() => window.__fsTestStats.reducedVisible") is True
             assert page.evaluate("() => window.__fsTestStats.reducedMountedWithoutTween") is True
             assert page.evaluate("() => window.__fsTestStats.malformedStillMounted") is True
-            page.evaluate(
-                """() => {
+            page.evaluate("""() => {
               const gsap = window.gsap;
               const el = document.createElement('div');
               el.id = 'missing-gsap';
@@ -493,8 +487,7 @@ def outer():
               window.gsap = gsap;
               window.FaststrapGsap.init(el);
               window.__fsTestStats.gsapRetryMounted = el.dataset.fsGsapInit === 'true';
-            }"""
-            )
+            }""")
             assert page.evaluate("() => window.__fsTestStats.missingGsapVisible") is True
             assert page.evaluate("() => window.__fsTestStats.gsapRetryMounted") is True
             no_js = browser.new_context(java_script_enabled=False)

@@ -381,6 +381,43 @@
     };
 
     const runInMedia = (simpleMobile) => {
+      // Magnetic pointer handling is orthogonal to the element's primary
+      // animation declaration, so attach it before the feature dispatcher.
+      if (el.dataset.fsGsapMagnetic) {
+        const finePointer =
+          typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
+        if (finePointer && typeof gsap.quickTo === 'function') {
+          const spec = parseJsonAttr(el.dataset.fsGsapMagnetic, {});
+          const strength = readNumber(spec.strength, 0.35);
+          const dur = readNumber(spec.duration, 0.35);
+          const ease = spec.ease || 'power3.out';
+          const qx = gsap.quickTo(el, 'x', { duration: dur, ease });
+          const qy = gsap.quickTo(el, 'y', { duration: dur, ease });
+          const onMove = (e) => {
+            const rect = el.getBoundingClientRect();
+            const dx = e.clientX - (rect.left + rect.width / 2);
+            const dy = e.clientY - (rect.top + rect.height / 2);
+            qx(dx * strength);
+            qy(dy * strength);
+          };
+          const onLeave = () => {
+            qx(0);
+            qy(0);
+          };
+          el.addEventListener('pointermove', onMove);
+          el.addEventListener('pointerleave', onLeave);
+          ownCleanup(() => {
+            el.removeEventListener('pointermove', onMove);
+            el.removeEventListener('pointerleave', onLeave);
+            [qx, qy].forEach((quickTween) => {
+              if (quickTween.tween && typeof quickTween.tween.kill === 'function') {
+                quickTween.tween.kill();
+              }
+            });
+          });
+        }
+      }
+
       if (isTimeline) {
         const config = parseJsonAttr(el.dataset.fsGsapConfig, {});
         const tl = buildTimeline(gsap, el, config, simpleMobile);
@@ -512,9 +549,13 @@
         const delimiter = spec.delimiter !== undefined ? String(spec.delimiter) : '';
         const units = delimiter ? targetText.split(delimiter) : Array.from(targetText);
         const state = { count: 0 };
+        const duration =
+          Number.isFinite(Number(spec.speed)) && Number(spec.speed) > 0
+            ? units.length / Number(spec.speed)
+            : readNumber(spec.duration, 1.0);
         animationInstance = gsap.to(state, {
           count: units.length,
-          duration: readNumber(spec.duration, 1.0),
+          duration,
           delay: readNumber(spec.delay, 0),
           ease: 'none',
           onUpdate: () => {
@@ -623,17 +664,23 @@
 
         // Keyboard fallback (Q-03)
         if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
-        let kx = 0;
-        let ky = 0;
+        let kx = Number(gsap.getProperty(el, 'x')) || 0;
+        let ky = Number(gsap.getProperty(el, 'y')) || 0;
+        const dragType = String(spec.type || 'x,y').toLowerCase();
+        const canMoveX = dragType.includes('x');
+        const canMoveY = dragType.includes('y');
         const step = readNumber(spec.keyboardStep, 24);
         const onKey = (e) => {
-          if (e.key === 'ArrowRight') kx += step;
-          else if (e.key === 'ArrowLeft') kx -= step;
-          else if (e.key === 'ArrowDown') ky += step;
-          else if (e.key === 'ArrowUp') ky -= step;
+          if (e.key === 'ArrowRight' && canMoveX) kx += step;
+          else if (e.key === 'ArrowLeft' && canMoveX) kx -= step;
+          else if (e.key === 'ArrowDown' && canMoveY) ky += step;
+          else if (e.key === 'ArrowUp' && canMoveY) ky -= step;
           else return;
           e.preventDefault();
-          gsap.to(el, { x: kx, y: ky, duration: 0.2, ease: 'power2.out' });
+          const keyboardVars = { duration: 0.2, ease: 'power2.out' };
+          if (canMoveX) keyboardVars.x = kx;
+          if (canMoveY) keyboardVars.y = ky;
+          gsap.to(el, keyboardVars);
         };
         el.addEventListener('keydown', onKey);
         ownCleanup(() => {
@@ -662,43 +709,6 @@
           if (obs && typeof obs.kill === 'function') obs.kill();
         });
         animationInstance = obs;
-        clearTimeout(failsafeTimer);
-        return;
-      }
-
-      if (el.dataset.fsGsapMagnetic) {
-        const finePointer =
-          typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
-        if (finePointer && typeof gsap.quickTo === 'function') {
-          const spec = parseJsonAttr(el.dataset.fsGsapMagnetic, {});
-          const strength = readNumber(spec.strength, 0.35);
-          const dur = readNumber(spec.duration, 0.35);
-          const ease = spec.ease || 'power3.out';
-          const qx = gsap.quickTo(el, 'x', { duration: dur, ease });
-          const qy = gsap.quickTo(el, 'y', { duration: dur, ease });
-          const onMove = (e) => {
-            const rect = el.getBoundingClientRect();
-            const dx = e.clientX - (rect.left + rect.width / 2);
-            const dy = e.clientY - (rect.top + rect.height / 2);
-            qx(dx * strength);
-            qy(dy * strength);
-          };
-          const onLeave = () => {
-            qx(0);
-            qy(0);
-          };
-          el.addEventListener('pointermove', onMove);
-          el.addEventListener('pointerleave', onLeave);
-          ownCleanup(() => {
-            el.removeEventListener('pointermove', onMove);
-            el.removeEventListener('pointerleave', onLeave);
-            [qx, qy].forEach((quickTween) => {
-              if (quickTween.tween && typeof quickTween.tween.kill === 'function') {
-                quickTween.tween.kill();
-              }
-            });
-          });
-        }
         clearTimeout(failsafeTimer);
         return;
       }
@@ -780,6 +790,9 @@
       }
 
       const runTween = () => {
+        if (animationInstance && typeof animationInstance.kill === 'function') {
+          animationInstance.kill();
+        }
         if (method === 'fromTo') {
           const fromVars = { ...preset, ...extraVars };
           const endVars = { ...toVars };
@@ -801,17 +814,17 @@
       const triggerMode = el.dataset.fsGsapTrigger || 'load';
       if (triggerMode === 'hover') {
         clearTimeout(failsafeTimer);
-        const onEnter = () => runTween();
+        const onEnter = () => currentCtx.add(() => runTween());
         el.addEventListener('mouseenter', onEnter);
         ownCleanup(() => el.removeEventListener('mouseenter', onEnter));
       } else if (triggerMode === 'click') {
         clearTimeout(failsafeTimer);
-        const onClick = () => runTween();
+        const onClick = () => currentCtx.add(() => runTween());
         el.addEventListener('click', onClick);
         ownCleanup(() => el.removeEventListener('click', onClick));
       } else if (triggerMode === 'focus') {
         clearTimeout(failsafeTimer);
-        const onFocus = () => runTween();
+        const onFocus = () => currentCtx.add(() => runTween());
         el.addEventListener('focus', onFocus);
         ownCleanup(() => el.removeEventListener('focus', onFocus));
       } else if (triggerMode === 'in-view' && typeof IntersectionObserver === 'function') {
@@ -819,7 +832,7 @@
           (entries) => {
             if (entries.some((entry) => entry.isIntersecting)) {
               io.disconnect();
-              runTween();
+              currentCtx.add(() => runTween());
             }
           },
           { threshold: 0.1 },
@@ -832,21 +845,47 @@
     };
 
     let currentCtx = null;
+    let mountedRecord = null;
+    const runOwnedInMedia = (simpleMobile) => {
+      const cleanupStart = ownedCleanups.length;
+      runInMedia(simpleMobile);
+      const mediaCleanups = ownedCleanups.slice(cleanupStart);
+      const ownedInstance = animationInstance;
+      if (instanceId && ownedInstance) namedInstances.set(instanceId, ownedInstance);
+      if (mountedRecord) mountedRecord.instance = ownedInstance;
+      return () => {
+        mediaCleanups.splice(0).reverse().forEach((cleanup) => {
+          try {
+            cleanup();
+          } catch (_err) {
+            // Continue cleaning resources owned by this media activation.
+          }
+          const cleanupIndex = ownedCleanups.indexOf(cleanup);
+          if (cleanupIndex !== -1) ownedCleanups.splice(cleanupIndex, 1);
+        });
+        if (instanceId && namedInstances.get(instanceId) === ownedInstance) {
+          namedInstances.delete(instanceId);
+        }
+        if (mountedRecord && mountedRecord.instance === ownedInstance) {
+          mountedRecord.instance = null;
+        }
+      };
+    };
     try {
       const ctx = gsap.context((self) => {
         currentCtx = self;
         const mm = gsap.matchMedia();
         if (mobileMode === 'off') {
-          mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => runInMedia(false));
+          mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => runOwnedInMedia(false));
           mm.add('(max-width: 767.98px)', () => {
             clearTimeout(failsafeTimer);
             revealElement(el);
           });
         } else if (mobileMode === 'simple') {
-          mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => runInMedia(false));
-          mm.add('(prefers-reduced-motion: no-preference) and (max-width: 767.98px)', () => runInMedia(true));
+          mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => runOwnedInMedia(false));
+          mm.add('(prefers-reduced-motion: no-preference) and (max-width: 767.98px)', () => runOwnedInMedia(true));
         } else {
-          mm.add('(prefers-reduced-motion: no-preference)', () => runInMedia(false));
+          mm.add('(prefers-reduced-motion: no-preference)', () => runOwnedInMedia(false));
         }
 
         mm.add('(prefers-reduced-motion: reduce)', () => {
@@ -875,6 +914,7 @@
         failsafeTimer,
         cleanups: ownedCleanups,
       };
+      mountedRecord = record;
       mounted.set(el, record);
       activeElements.add(el);
       if (instanceId && animationInstance) {
@@ -1039,7 +1079,13 @@
     });
 
     // History snapshot / cache restoration (HTMX 2 & HTMX 4)
-    document.addEventListener('htmx:beforeHistorySave', () => destroy(document));
+    document.addEventListener('htmx:beforeHistorySave', () => {
+      // Revert the DOM before HTMX snapshots it, then remount the live document
+      // after the synchronous history-save work so retained partial-page nodes
+      // keep their runtime behavior.
+      destroy(document);
+      window.setTimeout(() => init(document), 0);
+    });
     document.addEventListener('htmx:historyRestore', () => init(document));
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) init(document);

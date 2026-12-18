@@ -57,7 +57,7 @@ When reduced motion is requested, animations are skipped and content is revealed
 
 ## Content Security Policy
 
-The Faststrap runtime is an external file and does not use `eval` or `new Function`. Keep your own custom-effect code external too. Your CSP must allow the selected CDN or self-hosted script origin, and your deployment must serve the Faststrap runtime asset at the configured `static_url`. A permissive inline-script policy is not required by the integration's runtime itself.
+The Faststrap runtime is an external file and does not use `eval` or `new Function`. Keep your own custom-effect code external too. Your CSP must allow the selected CDN or self-hosted script origin, and your deployment must serve the Faststrap runtime asset at the configured `static_url`. A browser test verifies real GSAP animation with `script-src 'self'` and `style-src 'self'`, without `unsafe-inline`; keep your actual directives aligned with the script origins you use.
 
 ## Troubleshooting checklist
 

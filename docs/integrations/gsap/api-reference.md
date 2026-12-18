@@ -37,7 +37,7 @@ Other tween helpers:
 | `effect(name, *, options=None, plugins=(), mobile=None, **attrs)` | Bind to a browser effect registered with `FaststrapGsap.register()`. Experimental. |
 | `custom_ease(name, path, **attrs)` | Create a CustomEase from an SVG path string; requires `CustomEase`. Experimental. |
 | `on_hover(preset="pop", **attrs)` / `on_click(...)` / `on_focus(...)` | Trigger a preset on the corresponding event. Experimental. |
-| `merge(*attr_dicts)` | Merge FastHTML/GSAP attribute dictionaries; conflicting primary GSAP declarations raise `ValueError`. Experimental. |
+| `merge(*attr_dicts)` | Merge FastHTML/GSAP attributes and plugin requirements; supports one primary motion declaration plus the magnetic enhancer. Conflicting primary declarations raise `ValueError`. Experimental. |
 
 ## Scroll helpers
 
@@ -58,7 +58,7 @@ See the [plugin matrix](plugins.md) for which scripts each helper requires.
 |---|---|
 | `split_attrs(by="words", *, preset="fade-up", stagger=0.06, duration=0.5, delay=None, ease="power2.out", mask=False, auto_split=True, scroll=None, mobile=None, **attrs)` | SplitText lines/words/chars reveal; supports comma-separated split types. Experimental. |
 | `scramble_text(text=None, *, chars="upperAndLowerCase", speed=0.6, duration=0.9, reveal_delay=0.1, delay=None, mobile=None, **attrs)` | ScrambleText reveal; writes text content. Experimental. |
-| `type_text(text, *, duration=1.0, delimiter="", speed=None, delay=None, mobile=None, **attrs)` | TextPlugin animation; writes text content. Experimental. |
+| `type_text(text, *, duration=1.0, delimiter="", speed=None, delay=None, mobile=None, **attrs)` | Text-content typing; writes text only. When supplied, `speed` is characters per second and determines duration; otherwise `duration` applies. Does not require TextPlugin. Experimental. |
 | `draw_svg(from_value="0%", to_value="100%", *, duration=1.0, delay=None, ease="power2.inOut", stagger=None, scroll=None, mobile=None, **attrs)` | Draw SVG stroke. Experimental. |
 | `morph_svg(target_shape, *, duration=0.8, delay=None, ease="power2.inOut", shape_index=None, scroll=None, mobile=None, **attrs)` | Morph SVG shape. Experimental. |
 | `motion_path(path, *, align=None, align_origin=None, auto_rotate=False, start=0.0, end=1.0, duration=2.0, repeat=0, yoyo=False, ease="none", scroll=None, mobile=None, **attrs)` | Animate along a path selector or coordinate list. Experimental. |

@@ -265,7 +265,7 @@ def test_gsap_text_and_svg_helpers() -> None:
     assert '"text":"Unlocked"' in scramble_attrs["data-fs-gsap-scramble"]
 
     text_attrs = Gsap.type_text("Typed copy", duration=1.2)
-    assert text_attrs["data-fs-gsap-plugins"] == "TextPlugin"
+    assert "data-fs-gsap-plugins" not in text_attrs
     assert '"text":"Typed copy"' in text_attrs["data-fs-gsap-text"]
 
     draw_attrs = Gsap.draw_svg("0%", "100%", scroll=Scroll(once=True))
@@ -278,6 +278,20 @@ def test_gsap_text_and_svg_helpers() -> None:
     mp_attrs = Gsap.motion_path("#orbit", align="#orbit", auto_rotate=True)
     assert mp_attrs["data-fs-gsap-plugins"] == "MotionPathPlugin"
     assert '"autoRotate":true' in mp_attrs["data-fs-gsap-motion-path"]
+
+
+def test_type_text_speed_is_serialized_and_matches_supported_runtime_contract() -> None:
+    import json
+
+    attrs = Gsap.type_text("Typed copy", duration=1.2, speed=0.25)
+    payload = json.loads(attrs["data-fs-gsap-text"])
+    assert payload["speed"] == 0.25
+    assert payload["duration"] == 1.2
+    assert Gsap.type_text("abc", speed=3)["data-fs-gsap-text"] == (
+        '{"text":"abc","duration":1.0,"delimiter":"","speed":3}'
+    )
+    with pytest.raises(ValueError, match="speed must be a finite number greater than 0"):
+        Gsap.type_text("abc", speed=0)
 
     with pytest.raises(ValueError, match="split_attrs"):
         Gsap.split_attrs(by="sentences")
@@ -324,8 +338,19 @@ def test_gsap_merge_triggers_quick_setter_and_validation() -> None:
     assert merged["data-fs-gsap-plugins"] == "DrawSVGPlugin,ScrollToPlugin"
     assert "btn-a" in merged["cls"] and "btn-b" in merged["cls"]
 
+    # Magnetic behavior is orthogonal to a declarative draw animation and both
+    # metadata markers are accepted by the merge contract.
+    assert "data-fs-gsap-magnetic" in merged
+    assert "data-fs-gsap-draw" in merged
+
     with pytest.raises(ValueError, match="Conflicting GSAP declarations"):
         Gsap.merge(Gsap.fade_attrs(), Gsap.pop_attrs())
+
+    with pytest.raises(ValueError, match="Conflicting GSAP declarations"):
+        Gsap.merge(Gsap.draw_svg(), Gsap.morph_svg("#target"))
+
+    with pytest.raises(ValueError, match="Conflicting GSAP declarations"):
+        Gsap.merge(Gsap.fade_attrs(), Gsap.draggable("x"))
 
     with pytest.raises(ValueError, match="Unknown GSAP trigger"):
         Gsap.attrs("fade", trigger="doubleclick")  # type: ignore[arg-type]
@@ -347,6 +372,8 @@ def test_gsap_merge_triggers_quick_setter_and_validation() -> None:
 
 
 def test_gsap_with_cdn_and_static_export_compatibility() -> None:
+    from starlette.testclient import TestClient
+
     from faststrap import add_bootstrap
 
     app = FastHTML()
@@ -356,3 +383,6 @@ def test_gsap_with_cdn_and_static_export_compatibility() -> None:
     assert "https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" in hdrs
     assert "https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" in hdrs
     assert "/static/js/faststrap-gsap.js" in hdrs
+    response = TestClient(app).get("/static/js/faststrap-gsap.js")
+    assert response.status_code == 200
+    assert "window.FaststrapGsap" in response.text

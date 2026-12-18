@@ -7,17 +7,21 @@ zero-JS effects; this module is for projects that explicitly want richer motion.
 from __future__ import annotations
 
 import json
+import math
 import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from fasthtml.common import Div, Script
+from starlette.routing import Mount
+from starlette.staticfiles import StaticFiles
 
 from ..core._stability import experimental
 from ..core.assets import resolve_static_url
 from ..core.base import merge_classes
 from ..utils.attrs import convert_attrs
+from ..utils.static_management import get_static_path
 
 GSAP_VERSION = "3.15.1"
 GSAP_CDN_URL = f"https://cdn.jsdelivr.net/npm/gsap@{GSAP_VERSION}/dist/gsap.min.js"
@@ -212,6 +216,15 @@ def add_gsap(
             resolved_static = app._faststrap_static_url
         else:
             resolved_static = resolve_static_url(app, static_url)
+            app.routes.insert(
+                0,
+                Mount(
+                    resolved_static,
+                    StaticFiles(directory=str(get_static_path())),
+                    name="faststrap_gsap_static",
+                ),
+            )
+            app._faststrap_static_url = resolved_static
 
     new_cfg = {
         "version": version,
@@ -665,8 +678,10 @@ class Gsap:
         mobile: GsapMobileMode | bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
-        """Return attributes for ``TextPlugin`` typing/text replacement (``textContent`` only)."""
+        """Return attributes for textContent typing; optional speed is characters per second."""
         _validate_duration_delay(duration, delay)
+        if speed is not None and (not math.isfinite(speed) or speed <= 0):
+            raise ValueError("type_text speed must be a finite number greater than 0.")
         resolved_mobile = _validate_mobile(mobile)
         spec: dict[str, Any] = {
             "text": text,
@@ -679,7 +694,6 @@ class Gsap:
             spec["delay"] = delay
         attrs: dict[str, Any] = {
             "data_fs_gsap_text": json.dumps(spec, separators=(",", ":")),
-            "data_fs_gsap_plugins": "TextPlugin",
         }
         if resolved_mobile is not None:
             attrs["data_fs_gsap_mobile"] = resolved_mobile
@@ -1012,16 +1026,40 @@ class Gsap:
     @experimental
     def merge(*attr_dicts: dict[str, Any]) -> dict[str, Any]:
         """Deterministically merge multiple GSAP/HTML attribute dicts onto one element."""
-        primary_keys = {"data-fs-gsap", "data-fs-gsap-timeline", "data-fs-gsap-split"}
+        primary_keys = {
+            "data-fs-gsap",
+            "data-fs-gsap-timeline",
+            "data-fs-gsap-batch",
+            "data-fs-gsap-split",
+            "data-fs-gsap-scramble",
+            "data-fs-gsap-text",
+            "data-fs-gsap-draw",
+            "data-fs-gsap-morph",
+            "data-fs-gsap-motion-path",
+            "data-fs-gsap-flip",
+            "data-fs-gsap-draggable",
+            "data-fs-gsap-observer",
+            "data-fs-gsap-smoother",
+            "data-fs-gsap-effect",
+            "data-fs-gsap-quick-setter",
+        }
         merged: dict[str, Any] = {}
         seen_plugins: list[str] = []
+        primary_declaration: str | None = None
 
         for d in attr_dicts:
             for key, val in d.items():
-                if key in primary_keys and key in merged:
-                    raise ValueError(
-                        f"Conflicting GSAP declarations for {key!r} on the same element."
-                    )
+                if key in primary_keys:
+                    if primary_declaration is not None and key != primary_declaration:
+                        raise ValueError(
+                            "Conflicting GSAP declarations "
+                            f"{primary_declaration!r} and {key!r} on the same element."
+                        )
+                    if key in merged:
+                        raise ValueError(
+                            f"Conflicting GSAP declarations for {key!r} on the same element."
+                        )
+                    primary_declaration = key
                 if key == "data-fs-gsap-plugins":
                     for p in str(val).split(","):
                         p = p.strip()

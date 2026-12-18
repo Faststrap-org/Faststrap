@@ -10,7 +10,7 @@ Faststrap helpers add required plugin names to the generated element metadata. T
 | `ScrollToPlugin` | `scroll_to` | Selector or numeric Y target |
 | `SplitText` | `split_attrs` | Use `by="chars"`, `"words"`, `"lines"`, or a comma-separated combination |
 | `ScrambleTextPlugin` | `scramble_text` | Helper writes final text using text content, not HTML |
-| `TextPlugin` | `type_text` | Writes text content; does not parse HTML |
+| `TextPlugin` | Browser-side GSAP plugin API | `Gsap.type_text()` uses Faststrap's textContent-only counter tween and does not require TextPlugin; TextPlugin remains available for custom browser effects. |
 | `DrawSVGPlugin` | `draw_svg` | Requires SVG stroke markup suitable for DrawSVG |
 | `MorphSVGPlugin` | `morph_svg` | Target paths/shapes need to be compatible with MorphSVG |
 | `MotionPathPlugin` | `motion_path` | Accepts a selector path or coordinate points |
