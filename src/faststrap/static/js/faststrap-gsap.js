@@ -114,7 +114,9 @@
   const bindInteractive = (el, handler, event = 'click') => {
     const record = { handler, animation: null, event };
     el.addEventListener(event, handler);
-    interactiveBindings.set(el, record);
+    const records = interactiveBindings.get(el) || [];
+    records.push(record);
+    interactiveBindings.set(el, records);
     return record;
   };
 
@@ -380,7 +382,9 @@
       if (typeof cleanup === 'function') ownedCleanups.push(cleanup);
     };
 
+    let activeMediaActivation = null;
     const runInMedia = (simpleMobile) => {
+      const activation = activeMediaActivation;
       // Magnetic pointer handling is orthogonal to the element's primary
       // animation declaration, so attach it before the feature dispatcher.
       if (el.dataset.fsGsapMagnetic) {
@@ -421,6 +425,9 @@
       if (isTimeline) {
         const config = parseJsonAttr(el.dataset.fsGsapConfig, {});
         const tl = buildTimeline(gsap, el, config, simpleMobile);
+        if (config.paused || (config.scrollTrigger && !simpleMobile)) {
+          clearTimeout(failsafeTimer);
+        }
         if (config.onCompleteEvent && typeof tl.eventCallback === 'function') {
           tl.eventCallback('onComplete', () => {
             clearTimeout(failsafeTimer);
@@ -502,12 +509,23 @@
         };
         if (!el.getAttribute('aria-label') && !el.querySelector('a, button')) {
           const fullText = (el.textContent || '').trim();
-          if (fullText) el.setAttribute('aria-label', fullText);
+          if (fullText) {
+            el.setAttribute('aria-label', fullText);
+            ownCleanup(() => {
+              if (el.getAttribute('aria-label') === fullText) el.removeAttribute('aria-label');
+            });
+          }
         }
         if (spec.mask) splitOpts.mask = spec.mask;
         let splitInstance = null;
         if (typeof window.SplitText.create === 'function') {
-          splitOpts.onSplit = (self) => animateSplit(self);
+          splitOpts.onSplit = (self) => {
+            animationInstance = animateSplit(self);
+            if (activation) activation.instance = animationInstance;
+            if (instanceId && animationInstance) namedInstances.set(instanceId, animationInstance);
+            if (mountedRecord) mountedRecord.instance = animationInstance;
+            return animationInstance;
+          };
           splitInstance = window.SplitText.create(el, splitOpts);
         } else {
           splitInstance = new window.SplitText(el, splitOpts);
@@ -553,7 +571,7 @@
           Number.isFinite(Number(spec.speed)) && Number(spec.speed) > 0
             ? units.length / Number(spec.speed)
             : readNumber(spec.duration, 1.0);
-        animationInstance = gsap.to(state, {
+        const textVars = {
           count: units.length,
           duration,
           delay: readNumber(spec.delay, 0),
@@ -567,7 +585,13 @@
             clearTimeout(failsafeTimer);
             revealElement(el);
           },
-        });
+        };
+        if (spec.scrollTrigger && !simpleMobile) {
+          const st = resolveScrollConfig(el, spec.scrollTrigger);
+          if (st) textVars.scrollTrigger = st;
+        }
+        animationInstance = gsap.to(state, textVars);
+        if (textVars.scrollTrigger) clearTimeout(failsafeTimer);
         return;
       }
 
@@ -749,8 +773,8 @@
       if (el.dataset.fsGsapQuickSetter && typeof gsap.quickSetter === 'function') {
         const spec = parseJsonAttr(el.dataset.fsGsapQuickSetter, { prop: 'x', unit: 'px' });
         const setter = gsap.quickSetter(el, spec.prop || 'x', spec.unit || 'px');
+        animationInstance = setter;
         el._fsQuickSetter = setter;
-        if (instanceId) namedInstances.set(instanceId, setter);
         ownCleanup(() => {
           delete el._fsQuickSetter;
         });
@@ -808,6 +832,10 @@
         } else {
           animationInstance = gsap.from(animTarget, finalVars);
         }
+        if (instanceId && animationInstance) namedInstances.set(instanceId, animationInstance);
+        if (mountedRecord) mountedRecord.instance = animationInstance;
+        if (finalVars.scrollTrigger) clearTimeout(failsafeTimer);
+        if (activation) activation.instance = animationInstance;
         return animationInstance;
       };
 
@@ -848,9 +876,12 @@
     let mountedRecord = null;
     const runOwnedInMedia = (simpleMobile) => {
       const cleanupStart = ownedCleanups.length;
+      const activation = { instance: null };
+      activeMediaActivation = activation;
       runInMedia(simpleMobile);
+      activation.instance = animationInstance;
       const mediaCleanups = ownedCleanups.slice(cleanupStart);
-      const ownedInstance = animationInstance;
+      const ownedInstance = activation.instance;
       if (instanceId && ownedInstance) namedInstances.set(instanceId, ownedInstance);
       if (mountedRecord) mountedRecord.instance = ownedInstance;
       return () => {
@@ -863,10 +894,10 @@
           const cleanupIndex = ownedCleanups.indexOf(cleanup);
           if (cleanupIndex !== -1) ownedCleanups.splice(cleanupIndex, 1);
         });
-        if (instanceId && namedInstances.get(instanceId) === ownedInstance) {
+        if (instanceId && namedInstances.get(instanceId) === activation.instance) {
           namedInstances.delete(instanceId);
         }
-        if (mountedRecord && mountedRecord.instance === ownedInstance) {
+        if (mountedRecord && mountedRecord.instance === activation.instance) {
           mountedRecord.instance = null;
         }
       };
@@ -974,10 +1005,12 @@
   const destroy = (root = document) => {
     const interactive = collectInteractive(root);
     interactive.forEach((el) => {
-      const record = interactiveBindings.get(el);
-      if (!record) return;
-      el.removeEventListener(record.event || 'click', record.handler);
-      if (record.animation && typeof record.animation.kill === 'function') record.animation.kill();
+      const records = interactiveBindings.get(el);
+      if (!records) return;
+      records.forEach((record) => {
+        el.removeEventListener(record.event || 'click', record.handler);
+        if (record.animation && typeof record.animation.kill === 'function') record.animation.kill();
+      });
       interactiveBindings.delete(el);
       delete el.dataset.fsGsapControlInit;
       delete el.dataset.fsGsapScrollToInit;
@@ -1030,8 +1063,12 @@
       event?.detail?.ctx?.swapStyle ||
       event?.detail?.target?.getAttribute?.('hx-swap') ||
       '';
-    return swapStyle === 'beforeend' || swapStyle === 'afterbegin';
+    const primaryStyle = String(swapStyle).trim().split(/\s+/)[0];
+    return ['beforeend', 'afterbegin', 'beforebegin', 'afterend'].includes(primaryStyle);
   };
+
+  const shouldDestroySwapTarget = (event) =>
+    event?.detail?.shouldSwap !== false && !isAppendSwap(event);
 
   const bindLifecycle = () => {
     if (booted) return;
@@ -1051,7 +1088,7 @@
     if (window.FaststrapHtmx) {
       window.FaststrapHtmx.onSwap(onSwap);
       window.FaststrapHtmx.on('htmx:beforeSwap', (event) => {
-        if (isAppendSwap(event)) return;
+        if (!shouldDestroySwapTarget(event)) return;
         const target = window.FaststrapHtmx.swap(event);
         if (target) destroy(target);
       });
@@ -1061,12 +1098,12 @@
         onSwap(e, e.detail?.ctx?.target || e.target),
       );
       document.addEventListener('htmx:beforeSwap', (e) => {
-        if (isAppendSwap(e)) return;
+        if (!shouldDestroySwapTarget(e)) return;
         const target = e.detail?.elt || e.target;
         if (target) destroy(target);
       });
       document.addEventListener('htmx:before:swap', (e) => {
-        if (isAppendSwap(e)) return;
+        if (!shouldDestroySwapTarget(e)) return;
         const target = e.detail?.ctx?.target || e.target;
         if (target) destroy(target);
       });
@@ -1078,13 +1115,37 @@
       refresh();
     });
 
-    // History snapshot / cache restoration (HTMX 2 & HTMX 4)
-    document.addEventListener('htmx:beforeHistorySave', () => {
-      // Revert the DOM before HTMX snapshots it, then remount the live document
-      // after the synchronous history-save work so retained partial-page nodes
-      // keep their runtime behavior.
-      destroy(document);
-      window.setTimeout(() => init(document), 0);
+    // Clean internal mount markers on HTMX 2's history snapshot without
+    // destroying/replaying animations on the still-visible live page.
+    document.addEventListener('htmx:beforeHistorySave', (event) => {
+      const historyElt = event.detail?.historyElt;
+      if (!historyElt) return;
+      const marked = [];
+      if (historyElt.matches?.('[data-fs-gsap-init], [data-fs-gsap-control-init], [data-fs-gsap-scroll-to-init]')) {
+        marked.push(historyElt);
+      }
+      historyElt.querySelectorAll?.(
+        '[data-fs-gsap-init], [data-fs-gsap-control-init], [data-fs-gsap-scroll-to-init]',
+      ).forEach((el) => marked.push(el));
+      const savedMarkers = marked.map((el) => ({
+        el,
+        gsap: el.dataset.fsGsapInit,
+        control: el.dataset.fsGsapControlInit,
+        scrollTo: el.dataset.fsGsapScrollToInit,
+      }));
+      savedMarkers.forEach(({ el }) => {
+        delete el.dataset.fsGsapInit;
+        delete el.dataset.fsGsapControlInit;
+        delete el.dataset.fsGsapScrollToInit;
+      });
+      window.setTimeout(() => {
+        savedMarkers.forEach(({ el, gsap, control, scrollTo }) => {
+          if (!el.isConnected) return;
+          if (gsap !== undefined) el.dataset.fsGsapInit = gsap;
+          if (control !== undefined) el.dataset.fsGsapControlInit = control;
+          if (scrollTo !== undefined) el.dataset.fsGsapScrollToInit = scrollTo;
+        });
+      }, 0);
     });
     document.addEventListener('htmx:historyRestore', () => init(document));
     window.addEventListener('pageshow', (e) => {

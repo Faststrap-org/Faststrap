@@ -177,10 +177,17 @@ def test_demo12_lifecycle_and_responsive_baseline(
             page.wait_for_function(
                 "document.querySelector('#morph-new')?.hasAttribute('data-fs-gsap-init')"
             )
+            page.evaluate("""() => {
+              window.__retainedMountsAfterSnapshot = 0;
+              document.querySelector('#retained-motion').addEventListener('fs:gsap:mount', () => {
+                window.__retainedMountsAfterSnapshot++;
+              });
+            }""")
             page.get_by_role("button", name="Navigate").click()
             page.get_by_text("Second page").wait_for()
             page.wait_for_url("**/page2")
             assert page.locator("#retained-motion").get_attribute("data-fs-gsap-init") == "true"
+            assert page.evaluate("window.__retainedMountsAfterSnapshot") == 0
             page.go_back()
             page.wait_for_function(
                 "location.pathname === '/' && !document.body.innerText.includes('Second page')"

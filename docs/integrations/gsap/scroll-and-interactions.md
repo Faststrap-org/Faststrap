@@ -14,7 +14,7 @@ Div(
 )
 
 Div(
-    *(Div(title, **Gsap.fade_up_attrs()) for title in ["One", "Two", "Three"]),
+    *(Div(title) for title in ["One", "Two", "Three"]),
     **Gsap.scroll_batch(selector="> *", stagger=0.1),
 )
 ```
@@ -31,6 +31,8 @@ H1("Small details, clearly introduced", **Gsap.split_attrs(by="words", stagger=0
 ```
 
 Add `SplitText` to app setup. The runtime asks SplitText to maintain accessible text and sets a full-text label when the heading has no interactive descendants. Live screen-reader behavior still needs assistive-technology review. `scramble_text()` and `type_text()` update text content; they do not render HTML. Keep the server-rendered text understandable and avoid making the animation the only way to discover it.
+
+`type_text()` also accepts `scroll=Scroll(...)` to start its text update at a ScrollTrigger boundary. This opts the element into the ScrollTrigger plugin. The server-rendered final text remains available when motion is disabled.
 
 ## SVG drawing, morphing, and paths
 

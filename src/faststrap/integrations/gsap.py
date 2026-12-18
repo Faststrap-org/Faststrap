@@ -249,9 +249,23 @@ def add_gsap(
             RuntimeWarning,
             stacklevel=2,
         )
+        headers = app.hdrs
+        runtime_src = f"{resolved_static.rstrip('/')}/{FASTSTRAP_GSAP_JS_FILE}"
+
+        def insert_before_runtime(asset: Any) -> None:
+            runtime_index = next(
+                (
+                    index
+                    for index, header in enumerate(headers)
+                    if getattr(header, "attrs", {}).get("src") == runtime_src
+                ),
+                len(headers),
+            )
+            headers.insert(runtime_index, asset)
+
         if extra_plugins:
             for plugin in extra_plugins:
-                app.hdrs.append(
+                insert_before_runtime(
                     Script(
                         src=_plugin_url(
                             plugin,
@@ -262,6 +276,10 @@ def add_gsap(
                     )
                 )
             app._faststrap_gsap_plugins = prev_plugins + extra_plugins
+        if include_init and not prev_cfg.get("include_init", False):
+            insert_before_runtime(Script(src=runtime_src, defer=prev_cfg.get("defer", defer)))
+            prev_cfg["include_init"] = True
+            app._faststrap_gsap_config = prev_cfg
         return
 
     app.hdrs.extend(
@@ -675,6 +693,7 @@ class Gsap:
         delimiter: str = "",
         speed: float | None = None,
         delay: float | None = None,
+        scroll: Scroll | None = None,
         mobile: GsapMobileMode | bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
@@ -692,9 +711,13 @@ class Gsap:
             spec["speed"] = speed
         if delay is not None:
             spec["delay"] = delay
+        if scroll is not None:
+            spec["scrollTrigger"] = scroll.to_dict()
         attrs: dict[str, Any] = {
             "data_fs_gsap_text": json.dumps(spec, separators=(",", ":")),
         }
+        if scroll is not None:
+            attrs["data_fs_gsap_plugins"] = "ScrollTrigger"
         if resolved_mobile is not None:
             attrs["data_fs_gsap_mobile"] = resolved_mobile
         attrs.update(kwargs)

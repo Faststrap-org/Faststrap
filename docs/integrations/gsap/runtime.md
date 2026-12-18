@@ -45,13 +45,13 @@ Use `add_gsap(app)` to load core GSAP, or include any plugin the custom effect r
 
 ## HTMX lifecycle
 
-The runtime listens for supported HTMX 2/4 swap, out-of-band swap and history events. It destroys outgoing element resources and initializes inserted content. Append-style swaps preserve existing content. If application code changes layout outside those events (for example, after an image/font load), call `FaststrapGsap.refresh()` when scroll positions need recalculation.
+The runtime listens for supported HTMX 2/4 swap, out-of-band swap and history events. It destroys outgoing element resources and initializes inserted content. Append-style swaps preserve existing content; declined swaps and sibling-position swaps do not destroy the target. Before an HTMX 2 history snapshot, Faststrap temporarily removes its internal mount markers from the snapshot element and restores them on the live page on the next task, without replaying its animations. If application code changes layout outside those events (for example, after an image/font load), call `FaststrapGsap.refresh()` when scroll positions need recalculation.
 
 The exact behavior depends on the HTMX version and swap style. The repository has automated browser coverage for selected replacement, append, OOB and history flows; physical-device and every application-specific history/cache pattern are not implied by that coverage. See the active API ledger for the tested matrix.
 
 ## Reduced motion and failure behavior
 
-When reduced motion is requested, animations are skipped and content is revealed. The runtime also reveals content when GSAP or a required plugin is unavailable, when declaration JSON is malformed, or when mounting throws. It has a bounded visibility failsafe. Do not add CSS that permanently hides essential content while waiting for JavaScript.
+When reduced motion is requested, animations are skipped and content is revealed. The runtime also reveals content when GSAP or a required plugin is unavailable, when declaration JSON is malformed, or when mounting throws. Load-triggered animations have a bounded visibility failsafe; ScrollTrigger and paused timelines keep their configured start state until activation. For in-view effects, content remains visible until the runtime starts the animation, so a small visual change can occur at trigger time. Do not add CSS that permanently hides essential content while waiting for JavaScript.
 
 `Draggable` can provide an Arrow-key interaction path through its `keyboard_step` option. Other pointer-only effects, such as `magnetic`, need an equivalent non-pointer way to access the action or information. Motion itself must not carry meaning.
 

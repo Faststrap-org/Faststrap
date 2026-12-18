@@ -301,7 +301,11 @@ def outer():
             errors: list[str] = []
             page.on("pageerror", lambda err: errors.append(str(err)))
 
-            page.goto(base_url + "/", wait_until="networkidle", timeout=15000)
+            page.goto(base_url + "/", wait_until="load", timeout=15000)
+            page.wait_for_function(
+                "() => document.querySelector('#hero-title')?.dataset.fsGsapInit === 'true'",
+                timeout=10000,
+            )
 
             # R-02: repeated init must not duplicate tweens
             before = page.evaluate("() => window.__fsTestStats.tweens")
@@ -314,6 +318,18 @@ def outer():
             after = page.evaluate("() => window.__fsTestStats.tweens")
             assert before == after and before == 4
             assert page.get_attribute("#scroll-title", "data-fs-gsap-init") == "true"
+
+            # Declined and sibling-position swaps must not tear down the target.
+            assert page.evaluate("""() => {
+              const target = document.querySelector('#scroll-title');
+              const emit = (detail) => document.body.dispatchEvent(new CustomEvent('htmx:beforeSwap', {
+                bubbles: true, detail: { elt: target, ...detail }
+              }));
+              emit({ shouldSwap: false, swapSpec: { swapStyle: 'outerHTML' } });
+              const declinedKept = target.dataset.fsGsapInit === 'true';
+              emit({ shouldSwap: true, swapSpec: { swapStyle: 'beforebegin scroll:top' } });
+              return declinedKept && target.dataset.fsGsapInit === 'true';
+            }""")
 
             # R-01: outerHTML swap root itself mounts
             page.click("#btn-outer")
@@ -365,10 +381,12 @@ def outer():
 
             # P-03: SplitText mounts via onSplit and reverts on destroy
             assert page.evaluate("() => window.__fsSplitStats.created") == 1
+            assert page.get_attribute("#split-title", "aria-label") == "Split Headline"
             page.evaluate(
                 "() => window.FaststrapGsap.destroy(document.querySelector('#split-title'))"
             )
             assert page.evaluate("() => window.__fsSplitStats.reverted") == 1
+            assert page.get_attribute("#split-title", "aria-label") is None
 
             # P-14 & P-16 & Q-03: Draggable + keyboard ArrowRight + Observer + cleanup
             assert page.evaluate("() => window.__fsDragStats.created") == 1
@@ -474,6 +492,32 @@ def outer():
             assert page.evaluate("() => window.__fsTestStats.reducedVisible") is True
             assert page.evaluate("() => window.__fsTestStats.reducedMountedWithoutTween") is True
             assert page.evaluate("() => window.__fsTestStats.malformedStillMounted") is True
+            page.emulate_media(reduced_motion="no-preference")
+            page.evaluate("""() => {
+              const root = document.createElement('section');
+              const bad = document.createElement('div');
+              bad.id = 'throwing-effect';
+              bad.dataset.fsGsapEffect = 'throws';
+              bad.textContent = 'Still visible';
+              const good = document.createElement('div');
+              good.id = 'valid-neighbor';
+              good.dataset.fsGsap = 'fade';
+              good.textContent = 'Neighbor runs';
+              root.append(bad, good);
+              document.body.appendChild(root);
+              window.FaststrapGsap.register('throws', () => { throw new Error('intentional effect failure'); });
+              window.FaststrapGsap.init(root);
+              window.__fsTestStats.failureIsolation = {
+                badVisible: getComputedStyle(bad).visibility !== 'hidden' && bad.textContent === 'Still visible',
+                badFailedOpen: bad.dataset.fsGsapInit !== 'true',
+                goodMounted: good.dataset.fsGsapInit === 'true'
+              };
+            }""")
+            assert page.evaluate("() => window.__fsTestStats.failureIsolation") == {
+                "badVisible": True,
+                "badFailedOpen": True,
+                "goodMounted": True,
+            }
             page.evaluate("""() => {
               const gsap = window.gsap;
               const el = document.createElement('div');

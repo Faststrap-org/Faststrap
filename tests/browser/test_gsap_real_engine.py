@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from faststrap import Gsap, GsapReveal, GsapTimeline, Label, NestedTimeline, Step
+from faststrap import Gsap, GsapReveal, GsapTimeline, Label, NestedTimeline, Scroll, Step
 from faststrap.integrations.gsap import GSAP_PLUGINS
 
 _REQUIRE_BROWSER = os.environ.get("FASTSTRAP_REQUIRE_BROWSER") == "1"
@@ -138,7 +138,13 @@ def test_timeline_plays_with_real_pinned_gsap(tmp_path: Path) -> None:
             **Gsap.merge(Gsap.fade_attrs(duration=10), Gsap.magnetic()),
         )
     )
-    typed_markup = to_xml(Div("Old copy", id="typed-text", **Gsap.type_text("Typed", speed=50)))
+    typed_markup = to_xml(
+        Div(
+            "Old copy",
+            id="typed-text",
+            **Gsap.type_text("Typed", speed=50, scroll=Scroll(start="top 85%")),
+        )
+    )
     hover_markup = to_xml(
         Div("Hover trigger", id="hover-trigger", **Gsap.on_hover("pop", duration=10))
     )
@@ -217,6 +223,22 @@ def test_timeline_plays_with_real_pinned_gsap(tmp_path: Path) -> None:
             assert float(result["fromToX"]) == pytest.approx(100, abs=1)
             assert float(result["fromToOpacity"]) == pytest.approx(1, abs=0.01)
             assert float(result["keyframeY"]) == pytest.approx(0, abs=1)
+            page.evaluate("""() => {
+              const el = document.createElement('div');
+              el.id = 'named-quick-setter';
+              el.dataset.fsGsapId = 'named-quick-setter';
+              el.dataset.fsGsapQuickSetter = JSON.stringify({ prop: 'x', unit: 'px' });
+              document.body.appendChild(el);
+              window.FaststrapGsap.init(el);
+              window.__namedSetterFirst = window.FaststrapGsap.get('named-quick-setter');
+              window.FaststrapGsap.destroy(el);
+              window.__namedSetterCleared = window.FaststrapGsap.get('named-quick-setter') === null;
+              window.FaststrapGsap.init(el);
+              window.__namedSetterSecond = window.FaststrapGsap.get('named-quick-setter');
+            }""")
+            assert page.evaluate("() => typeof window.__namedSetterFirst") == "function"
+            assert page.evaluate("() => window.__namedSetterCleared") is True
+            assert page.evaluate("() => typeof window.__namedSetterSecond") == "function"
 
             reveal = page.evaluate("""() => {
               const el = document.querySelector('#default-reveal');
@@ -233,9 +255,16 @@ def test_timeline_plays_with_real_pinned_gsap(tmp_path: Path) -> None:
                   return { attrs: { ...el.dataset }, vars: window.gsap.getTweensOf(el).map(tween => tween.vars) };
                 }""")
             assert any("opacity" in tween for tween in combo_state["vars"]), combo_state
+            page.wait_for_function("""() => window.ScrollTrigger.getAll().some(
+              trigger => trigger.trigger === document.querySelector('#typed-text')
+            )""")
+            page.locator("#typed-text").scroll_into_view_if_needed()
             page.wait_for_function(
                 "() => document.querySelector('#typed-text').textContent === 'Typed'"
             )
+            assert page.evaluate("""() => window.ScrollTrigger.getAll().some(
+              trigger => trigger.trigger === document.querySelector('#typed-text')
+            )""")
             page.evaluate(
                 "() => { window.__desktopResponsiveTimeline = window.FaststrapGsap.get('responsive-timeline'); }"
             )
@@ -339,7 +368,7 @@ def test_timeline_plays_with_real_pinned_gsap(tmp_path: Path) -> None:
                 "() => window.gsap.getProperty(document.querySelector('#real-drag'), 'x')"
             ) == pytest.approx(36, abs=0.5)
             page.evaluate("""() => {
-                  ['real-scroll', 'real-batch', 'real-split', 'real-drag', 'real-observer', 'real-smooth'].forEach(id =>
+                  ['typed-text', 'real-scroll', 'real-batch', 'real-split', 'real-drag', 'real-observer', 'real-smooth'].forEach(id =>
                 window.FaststrapGsap.destroy(document.querySelector(`#${id}`))
               );
             }""")
@@ -377,6 +406,53 @@ def test_timeline_plays_with_real_pinned_gsap(tmp_path: Path) -> None:
             )
             assert not errors
             assert not csp_violations, csp_violations
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+@pytest.mark.browser
+def test_scroll_reveal_failsafe_does_not_clear_scroll_trigger_start(tmp_path: Path) -> None:
+    """A below-fold reveal stays in its GSAP start state until its trigger fires."""
+    from fasthtml.common import Div, to_xml
+
+    source_dist = Path(GSAP_DIST)
+    webroot = tmp_path / "site"
+    webroot.mkdir()
+    shutil.copy2(source_dist / "gsap.min.js", webroot / "gsap.min.js")
+    shutil.copy2(source_dist / GSAP_PLUGINS["ScrollTrigger"], webroot / "ScrollTrigger.min.js")
+    runtime = Path(__file__).resolve().parents[2] / "src/faststrap/static/js/faststrap-gsap.js"
+    shutil.copy2(runtime, webroot / "faststrap-gsap.js")
+    reveal = to_xml(Div("Far below the fold", id="scroll-reveal", **Gsap.on_scroll()))
+    (webroot / "index.html").write_text(
+        f"""<!doctype html><meta charset='utf-8'>
+<div style='height: 2200px'></div>{reveal}
+<script src='/gsap.min.js'></script><script src='/ScrollTrigger.min.js'></script>
+<script src='/faststrap-gsap.js'></script>""",
+        encoding="utf-8",
+    )
+    handler = lambda *args, **kwargs: SimpleHTTPRequestHandler(  # noqa: E731
+        *args, directory=str(webroot), **kwargs
+    )
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with playwright_sync.sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 1280, "height": 800})
+            page.goto(f"http://127.0.0.1:{server.server_port}/", wait_until="load")
+            page.wait_for_timeout(1400)
+            state = page.evaluate("""() => {
+              const el = document.querySelector('#scroll-reveal');
+              return { inlineOpacity: el.style.opacity, top: el.getBoundingClientRect().top,
+                initialized: el.dataset.fsGsapInit, triggerCount: window.ScrollTrigger.getAll().length };
+            }""")
+            assert state["initialized"] == "true" and state["triggerCount"] > 0, state
+            assert state["top"] > 800, state
+            assert state["inlineOpacity"] == "0", state
             browser.close()
     finally:
         server.shutdown()

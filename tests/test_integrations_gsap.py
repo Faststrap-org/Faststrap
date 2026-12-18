@@ -87,6 +87,20 @@ def test_add_gsap_appends_assets_once_and_warns_on_mismatch() -> None:
     assert updated.count("SplitText.min.js") == 1
 
 
+def test_add_gsap_second_call_keeps_plugins_before_runtime_and_can_add_runtime() -> None:
+    app = FastHTML()
+    add_gsap(app, include_init=False, plugins=("ScrollTrigger",))
+
+    with pytest.warns(RuntimeWarning, match="merging new plugins"):
+        add_gsap(app, include_init=True, plugins=("SplitText",))
+
+    sources = [getattr(header, "attrs", {}).get("src", "") for header in app.hdrs]
+    runtime_index = next(i for i, src in enumerate(sources) if src.endswith("faststrap-gsap.js"))
+    split_index = next(i for i, src in enumerate(sources) if src.endswith("SplitText.min.js"))
+    assert split_index < runtime_index
+    assert sources.count("/static/js/faststrap-gsap.js") == 1
+
+
 def test_gsap_effect_attrs_serialize_options_and_plugins() -> None:
     attrs = Gsap.effect("product-tour", options={"speed": 1.2}, plugins=("ScrollTrigger",))
 
@@ -287,6 +301,10 @@ def test_type_text_speed_is_serialized_and_matches_supported_runtime_contract() 
     payload = json.loads(attrs["data-fs-gsap-text"])
     assert payload["speed"] == 0.25
     assert payload["duration"] == 1.2
+    scroll_attrs = Gsap.type_text("Scroll copy", scroll=Scroll(start="top 80%"))
+    scroll_payload = json.loads(scroll_attrs["data-fs-gsap-text"])
+    assert scroll_payload["scrollTrigger"]["start"] == "top 80%"
+    assert scroll_attrs["data-fs-gsap-plugins"] == "ScrollTrigger"
     assert Gsap.type_text("abc", speed=3)["data-fs-gsap-text"] == (
         '{"text":"abc","duration":1.0,"delimiter":"","speed":3}'
     )
