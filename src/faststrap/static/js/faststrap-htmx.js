@@ -2,9 +2,10 @@
  * FastStrap - HTMX cross-version bridge.
  *
  * htmx 4 (the opt-in runtime, enabled via `FastHTML(htmx4=True)`) renamed the
- * core lifecycle events from camelCase to colon-separated names, e.g.
- * `htmx:afterSwap` -> `htmx:after:swap`, and moved the swap-scope element from
- * `event.detail.elt` into `event.detail.ctx`. This tiny, dependency-free helper
+ * core lifecycle events from camelCase to word-separated names, e.g.
+ * `htmx:afterSwap` -> `htmx:after:swap`. FastHTML configures `metaCharacter`
+ * as `-`, so the actual DOM event becomes `htmx-after-swap`. It also moved the
+ * swap-scope element from `event.detail.elt` into `event.detail.ctx`. This helper
  * centralizes event-name resolution and swap-scope normalization so both
  * Faststrap's runtime scripts and user code can listen once and work on htmx 2
  * (the default) and htmx 4 (opt-in).
@@ -44,7 +45,18 @@
   };
 
   var resolve = function (event) {
-    return isHtmx4() ? (HTMX4_EVENTS[event] || event) : event;
+    if (!isHtmx4()) return event;
+    var mapped = HTMX4_EVENTS[event] || event;
+    var separator = (window.htmx.config && window.htmx.config.metaCharacter) || ':';
+    return separator === ':' ? mapped : mapped.replace(/:/g, separator);
+  };
+
+  var eventNames = function (event) {
+    var mapped = HTMX4_EVENTS[event] || event;
+    var separator = (window.htmx && window.htmx.config && window.htmx.config.metaCharacter) || '-';
+    return Array.from(
+      new Set([event, mapped, mapped.replace(/:/g, '-'), mapped.replace(/:/g, separator)]),
+    );
   };
 
   // Normalized "swap scope" element (the region that was just swapped).
@@ -52,26 +64,45 @@
   // selector string; fall back to sourceElement). Returns null when unknown.
   var swapElt = function (event) {
     var det = event && event.detail;
+    var target;
     if (det && det.ctx) {
-      var target = det.ctx.target;
+      target = det.ctx.target;
       if (typeof target === 'string' && target) target = document.querySelector(target);
-      return target || det.ctx.sourceElement || det.elt || (event.target || null);
+      target = target || det.ctx.sourceElement || det.elt || (event.target || null);
+    } else {
+      target = (det && det.elt) || (event && event.target) || null;
     }
-    return (det && det.elt) || (event && event.target) || null;
+
+    // outerHTML swaps detach the original target before the post-swap event.
+    // HTMX 4 keeps that original node in ctx.target, so resolve its live
+    // replacement by id; when there is no matching replacement, let consumers
+    // rescan the document for newly inserted content.
+    if (target && target.nodeType === 1 && !target.isConnected) {
+      if (target.id) {
+        var replacement = document.getElementById(target.id);
+        if (replacement) return replacement;
+      }
+      return document;
+    }
+    return target;
   };
 
   // Register a post-swap lifecycle handler. `handler(event, elt)` receives the
   // native event and the normalized swap-scope element (falling back to null
   // when the scope cannot be determined, so callers can default to document).
   var onSwap = function (handler) {
-    document.addEventListener(resolve('htmx:afterSwap'), function (e) {
-      handler(e, swapElt(e));
+    eventNames('htmx:afterSwap').forEach(function (name) {
+      document.addEventListener(name, function (e) {
+        handler(e, swapElt(e));
+      });
     });
   };
 
   // Register any lifecycle handler with automatic name resolution.
   var on = function (event, handler) {
-    document.addEventListener(resolve(event), handler);
+    eventNames(event).forEach(function (name) {
+      document.addEventListener(name, handler);
+    });
   };
 
   window.FaststrapHtmx = {

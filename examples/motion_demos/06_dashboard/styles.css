@@ -1,0 +1,14 @@
+/* Live operations: restrained graphite with precise status colors. */
+
+body{background:#101714;color:#edf4ed;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.ops-shell{max-width:1440px;margin:auto;padding:clamp(18px,3vw,42px)}
+.ops-sidebar{background:#141d18;border:1px solid #2b3931;border-radius:18px}
+.ops-panel{background:#19231e;border:1px solid #2b3931;border-radius:18px}
+.ops-heading{font-size:clamp(2rem,4vw,3.4rem);letter-spacing:-.06em}
+.ops-toolbar{border-bottom:1px solid #2b3931;padding-bottom:18px}
+.ops-sidebar .btn{min-height:42px;text-align:left}
+.ops-inspector{border:1px solid #2b3931;border-radius:14px;background:#121a15;color:#aebbb2}
+.ops-event{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #2b3931}
+.ops-event:last-child{border-bottom:0}
+.ops-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c5f28b;margin-right:9px}
+@media(max-width:767px){.ops-sidebar .btn{width:auto!important}.ops-event{align-items:start}}

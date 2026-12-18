@@ -1,6 +1,6 @@
 # FastStrap Roadmap Comprehensive Edition (Updated October 2026)
 
-> Historical planning archive. `ROADMAP.md` is the active roadmap and reflects the current source tree. Older phase tables below preserve the plans as written at the time; use the current status and milestone summaries at the top of this file for release planning.
+> **Historical planning archive.** The phase plans and “Planned” labels below preserve an older snapshot; they are not active tasks and some are already shipped. Use repository-root `ROADMAP.md` as the only framework feature roadmap. For Faststrap Motion release execution, use `faststrap_motion_engineering_bundle/PROJECT_STATUS_AND_NEXT_STEPS.md`. Do not infer current status from this archive.
 
 **Vision:** The most complete, Pythonic, zero-JS Bootstrap 5 component library for FastHTML — a production-grade UI layer for web apps, data apps, ML tools, and AI-native interfaces.
 

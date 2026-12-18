@@ -290,7 +290,15 @@ nav:
     - Portfolios: showcase/portfolios.md
     - Vertical Apps: showcase/vertical-apps.md
   - Integrations:
-    - GSAP Motion: integrations/gsap.md
+    - GSAP Motion:
+      - Overview: integrations/gsap.md
+      - Quick start: integrations/gsap/quickstart.md
+      - Scroll and interactions: integrations/gsap/scroll-and-interactions.md
+      - Timelines: integrations/gsap/timelines.md
+      - Plugins and assets: integrations/gsap/plugins.md
+      - Browser runtime: integrations/gsap/runtime.md
+      - API reference: integrations/gsap/api-reference.md
+      - Migration: integrations/gsap/migration.md
     - ChartJS: integrations/chartjs.md
     - Three.js: integrations/three.md
   - Roadmap:

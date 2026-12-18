@@ -1,0 +1,15 @@
+/* Motion lab: bright paper, deep ink, and a precise time ruler. */
+
+body{background:#f4f3ed;color:#17201b;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.lab-shell{max-width:1320px;margin:auto;padding:clamp(20px,4vw,54px)}
+.lab-title{font-size:clamp(2.5rem,5vw,4.5rem);letter-spacing:-.07em;line-height:.98}
+.lab-stage{background:radial-gradient(circle at 1px 1px,#ccd4ca 1px,transparent 0) 0 0 / 22px 22px,#fff;border:1px solid #d8ded6;border-radius:24px;min-height:330px;box-shadow:0 22px 70px #17201b12}
+.lab-stage .row{min-height:280px;align-items:center}
+.lab-stage .beat-card{max-width:100%;min-height:210px}
+.beat-lane{background:#fff;border:1px solid #d8ded6;border-radius:16px}
+.beat-bar{height:12px;border-radius:999px}
+.lane-indigo{background:#6657d9}.lane-green{background:#16856a}.lane-orange{background:#df843d}
+.lab-code{background:#18231e!important;color:#eaf3e9!important}
+.lab-controls .btn{min-height:42px}
+@media(max-width:767px){.lab-stage{min-height:0;padding:1.25rem!important}.lab-stage .row{min-height:0}.lab-stage .beat-card{min-height:0}.lab-shell{padding:20px 14px}}
+.lab-shell pre{max-width:100%;overflow-x:auto;white-space:pre}

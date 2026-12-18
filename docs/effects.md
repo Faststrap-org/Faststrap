@@ -1,6 +1,10 @@
 # Effects (Fx)
 
-The `Fx` effects module provides zero-JavaScript visual effects using pure CSS. Add animations, transitions, and micro-interactions to your components without writing a single line of JavaScript.
+The `Fx` effects module provides fixed, zero-JavaScript visual effects using CSS. Use it for lightweight entrance, hover, loading, and decorative effects that do not need a choreographed timeline or browser animation runtime.
+
+For richer motion, Faststrap also has an optional GSAP integration. Some visual outcomes overlap (for example, `Fx.slide_up` and a GSAP fade-up preset), but the APIs serve different needs: `Fx` is CSS-only with preset timing; GSAP adds configurable timing, sequencing, scroll control, plugins, and managed behavior across HTMX updates. Prefer `Fx` for a simple effect. Choose GSAP when the interaction needs those additional capabilities; do not apply both systems to the same element for the same motion.
+
+See [GSAP Motion](integrations/gsap.md) for the capability boundary and examples.
 
 !!! success "Goal"
     Master using Faststrap's built-in effects system to create smooth, professional animations and interactions that enhance user experience.

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Faststrap Motion v2 (GSAP 3.15.1 integration)**:
+  - External CSP-safe browser runtime (`src/faststrap/static/js/faststrap-gsap.js`) exposing `window.FaststrapGsap` (`init`, `destroy`, `refresh`, `register`, `get`, `flipCapture`) with `gsap.context()`, `gsap.matchMedia()`, HTMX 2/4 + OOB + history snapshot cleanup, batched `ScrollTrigger.refresh()`, and bounded anti-flash failsafe.
+  - First-class timelines & composition: `GsapTimeline`, `Step`, `Label`, `NestedTimeline`, `Gsap.control_attrs()`, `Gsap.effect()`, `Gsap.custom_ease()`, generic `vars`/`to_vars`/`keyframes`/`method`/`mobile` support.
+  - Scroll capabilities: `Scroll`, `Gsap.on_scroll()`, `Gsap.scroll_batch()`, `Gsap.scroll_to()`, `Gsap.scroll_smoother()`.
+  - Text & SVG capabilities: `Gsap.split_attrs()` (`autoSplit`/`onSplit`), `Gsap.scramble_text()`, `Gsap.type_text()`, `Gsap.draw_svg()`, `Gsap.morph_svg()`, `Gsap.motion_path()`.
+  - Interaction & layout capabilities: `Gsap.flip()`, `Gsap.draggable()` (with Arrow-key fallback), `Gsap.observer()`, `Gsap.magnetic()` (`quickTo()`).
+  - Selective plugin loading (`plugins=...`) and self-hosting (`asset_base=...`) on `add_gsap()` / `gsap_assets()`, with warn-and-merge on repeated `add_gsap()` calls.
+  - 14 runnable practical demonstrations in `examples/motion_demos/` (`DEMO-01`..`DEMO-14`), a curated gallery, and three visually distinct flagship apps (product story, operations dashboard, and timeline lab).
+  - Required Playwright browser CI job in `.github/workflows/test.yml`; local remediation and release caveats are tracked in `faststrap_motion_engineering_bundle/`.
+
 ## [0.10.3] - 2026-12-13
 
 ### Added

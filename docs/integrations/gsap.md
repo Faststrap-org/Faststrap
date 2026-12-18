@@ -1,121 +1,35 @@
 # GSAP Motion
 
-GSAP Motion is an optional integration for richer, opinionated animation. Core Faststrap still uses `Fx` for zero-JS effects; use this integration only when a project explicitly wants GSAP.
+Faststrap Motion is an **optional, experimental integration** for composing GSAP animations from FastHTML/Python. It adds Python helpers, timeline markup, an external browser runtime, and HTMX-aware mounting/cleanup. It does not wrap every GSAP feature, and plugins must be selected explicitly.
 
-## Install
+## Choose the right motion tool
 
-```bash
-pip install faststrap
-```
+| Use | Choose |
+|---|---|
+| A standard fade, slide, hover, spinner, shimmer, or other fixed effect | Faststrap `Fx` / CSS effects: no GSAP runtime or plugin assets |
+| Custom tween properties, adjustable timing, reusable sequences, scroll triggers, or GSAP plugins | GSAP Motion |
+| A visual result that looks like a preset but needs no sequencing or runtime control | Prefer `Fx`; do not apply both systems to the same element for the same effect |
 
-The `gsap` extra is intentionally dependency-free in the Python package. GSAP itself is loaded from CDN by `add_gsap(app)` unless you pass a custom URL.
+Motion is progressive enhancement: render meaningful content on the server, keep it usable without JavaScript, and never rely on animation to communicate essential information. The runtime skips motion when `prefers-reduced-motion: reduce` is active and reveals text/ScrambleText final text where configured.
 
-Faststrap exposes `GSAP_VERSION` and `GSAP_CDN_URL` when you need to inspect or reuse the default pinned asset. `GsapPreset` and `MotionPreset` are type aliases for the supported preset names.
+## Start here
 
-## App Setup
+1. [Quick start](gsap/quickstart.md) — install, app setup, first tween, plugin loading, and expected fallback.
+2. [Timelines](gsap/timelines.md) — sequence, overlap, labels, nested timelines, controls, and completion events.
+3. [Plugin and helper matrix](gsap/plugins.md) — exact script names and which helper requires each plugin.
+4. [Browser runtime](gsap/runtime.md) — HTMX lifecycle, custom effects, cleanup, CSP, deployment and troubleshooting.
+5. [API reference](gsap/api-reference.md) — public Python and JavaScript symbols, signatures, maturity and source links.
 
-```python
-from fasthtml.common import FastHTML
-from faststrap import add_bootstrap, add_gsap
+The repository's `examples/motion_demos/` directory has three flagship applications and eleven runnable recipes. Each example needs to be read with its stated plugin list and verification boundary.
 
-app = FastHTML()
-add_bootstrap(app)
-add_gsap(app)
-```
+## Important limits before adopting it
 
-`add_gsap(app)` is idempotent, so repeated startup wiring will not add duplicate script tags.
+- Most advanced helpers and timeline data types currently carry Faststrap's `@experimental` marker. Their signatures may change before a stable API promise is made.
+- `add_gsap(app)` loads core GSAP and Faststrap's runtime. It does not inspect your rendered page or infer which plugins its helpers need. Pass plugin names explicitly.
+- Faststrap serializes Python options to JSON in HTML data attributes. Python functions/callbacks cannot be passed through those attributes; use a browser-side custom effect for function-valued GSAP behavior.
+- Plugin registry support means the asset can be requested; it does not mean every plugin has a dedicated Python helper or has identical production-readiness evidence.
+- The repository's old RM test counts refer to earlier working-tree snapshots. The release-readiness plan and API coverage ledger are internal engineering records, not part of this public guide or a release approval.
 
-## Component Motion
+## License and deployment
 
-```python
-from faststrap import Card, Gsap
-
-Card(
-    "Revenue is up 12%",
-    header="Today",
-    **Gsap.fade_up_attrs(duration=0.5, delay=0.1),
-)
-```
-
-You can also use the generic helper when the preset is dynamic:
-
-```python
-Card("Pipeline refreshed", **Gsap.attrs(Gsap.pop, duration=0.35))
-```
-
-## Reveal Wrapper
-
-```python
-from faststrap import Button, Motion
-
-Motion(
-    Button("Save", variant="primary"),
-    preset="pop",
-)
-```
-
-`Motion` is an alias for `GsapReveal`. Use whichever name reads better in your app.
-
-## Staggered Children
-
-```python
-from faststrap import Card, Row, Gsap
-
-Row(
-    Card("One"),
-    Card("Two"),
-    Card("Three"),
-    **Gsap.stagger_attrs("fade-up", stagger=0.08),
-)
-```
-
-## Presets
-
-- `fade`
-- `fade-up`
-- `fade-down`
-- `slide-left`
-- `slide-right`
-- `scale`
-- `pop`
-
-## Python Helpers
-
-- `Gsap.attrs(...)`
-- `Gsap.fade_attrs(...)`
-- `Gsap.fade_up_attrs(...)`
-- `Gsap.fade_down_attrs(...)`
-- `Gsap.slide_left_attrs(...)`
-- `Gsap.slide_right_attrs(...)`
-- `Gsap.scale_attrs(...)`
-- `Gsap.pop_attrs(...)`
-- `Gsap.stagger_attrs(...)`
-
-## Philosophy
-
-- GSAP is never required for core Faststrap components.
-- Server-rendered markup remains usable without GSAP.
-- The runtime respects `prefers-reduced-motion`.
-- Use GSAP for premium motion, guided flows, and showcase-level polish, not basic layout behavior.
-
-## API Reference
-
-::: faststrap.integrations.gsap.gsap_assets
-    options:
-        show_source: true
-        heading_level: 3
-
-::: faststrap.integrations.gsap.add_gsap
-    options:
-        show_source: true
-        heading_level: 3
-
-::: faststrap.integrations.gsap.Gsap
-    options:
-        show_source: true
-        heading_level: 3
-
-::: faststrap.integrations.gsap.GsapReveal
-    options:
-        show_source: true
-        heading_level: 3
+The integration defaults to a pinned CDN asset. You may self-host matching GSAP and plugin files with `asset_base=`. Check GSAP's [current license terms](https://gsap.com/community/standard-license/) for your use case before deployment; this page does not replace legal advice or a review of the current terms. See [plugins and assets](gsap/plugins.md#licensing) for setup details.

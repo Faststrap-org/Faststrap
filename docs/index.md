@@ -123,7 +123,7 @@ def home():
 
 ## Features
 
-- **245 names in `faststrap.__all__`**: Components and public helpers across forms, display, navigation, and layouts.
+- **275 names in `faststrap.__all__`**: Components and public helpers across forms, display, navigation, and layouts.
 - **HTMX Presets**: ActiveSearch, InfiniteScroll, AutoRefresh, LazyLoad, LoadingButton, OptimisticAction, LocationAction, PollUntil, SSEStream, ConfirmPrompt, Debounce, SwapOnEvent.
 - **SEO Module**: SEO meta tags, Open Graph, Twitter Cards, and JSON-LD structured data.
 - **PWA Module**: one-call installable app setup (manifest, service worker, install flow).
@@ -153,7 +153,7 @@ See the Showcase section in the docs for the current flagship set and screenshot
 
 ## Stats
 
-- **179 registered UI components** implemented.
+- **203 registered UI components** implemented.
 - **22 preset utilities**, plus SEO/PWA/accessibility helpers and optional integrations.
 - **11 interaction presets** + **7 response helpers** + **3 SSE helpers** + **1 auth decorator** = **22 preset utilities**.
 - **100% Python**.

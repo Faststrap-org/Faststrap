@@ -4,10 +4,10 @@
 
 ---
 
-## Current Status (v0.10.2 — M1 Mobile Wave Shipped & Hardened)
+## Current Status (v0.10.3 — M1 Mobile Wave Shipped & Hardened)
 
-**180+ registered UI components and layouts in the current source tree**
-**`v0.10.0` / `v0.10.1` / `v0.10.2` delivered the M1 Mobile Wave, mobile DataTable modes, AST `doctor` checks, and static export/layout test hardening**
+**203 registered UI components and layouts in the current source tree**
+**`v0.10.0`–`v0.10.3` delivered the M1 Mobile Wave, mobile DataTable modes, AST `doctor` checks, and static export/layout test hardening**
 **FastHTML 0.14.x Platform Compatibility & Dual-Engine HTMX Support (HTMX 2.x certified default + HTMX 4.0 opt-in)**
 **Core remains FastHTML/Bootstrap/HTMX-first**
 **Zero custom JavaScript required**
@@ -15,6 +15,13 @@
 **Docs structure hardened** with component index, architecture guide, upgrade guide, performance guide, and docs standards
 **v0.8 core primitives added**: `Stack`, `Cluster`, `Center`, `PageHeader`, `KeyValueList`, `RecordDetail`, `CodeBlock`, `JsonViewer`, `FormSection`, and `PollUntil`
 **Visual primitives absorbed into core**: `FlipCard`, `TiltCard`, `RevealCard`, `GlowCard`, CSS loaders, `ProgressRing`, `GradientButton`, `FloatingActionButton`, and `ParallaxSection`
+
+### Faststrap Motion — v0.11.0 candidate and current direction (2026-12-18)
+
+- **Candidate in the working tree:** `Fx` CSS effects remain the lightweight, zero-JavaScript option. The proposed v0.11.0 Motion integration adds declarative tweens/timelines, scroll and interaction helpers, selected plugins, HTMX lifecycle support, and a browser-side extension path. The curated gallery contains three flagship applications plus eleven focused recipes. These additions are not in the current v0.10.3 tag.
+- **No replacement or duplicate component family is planned:** `Fx.slide_up` and `Gsap.fade_up_attrs()` may create a similar visual entrance, but they are separate implementation tiers. Use `Fx` for fixed CSS effects without loading a browser animation engine; use GSAP when timing, orchestration, scroll control, plugin behavior, or runtime lifecycle management is needed. Keep both public APIs backward compatible.
+- **Release status:** the v0.11.0 candidate is being prepared; local checks, documentation, and remote Actions are release gates. No pre-release has been approved or published. Current scope and evidence live in [`faststrap_motion_engineering_bundle/PROJECT_STATUS_AND_NEXT_STEPS.md`](faststrap_motion_engineering_bundle/PROJECT_STATUS_AND_NEXT_STEPS.md). Future capability ideas remain backlog until the candidate is reviewed.
+- **Planning rule:** update this Roadmap when framework features ship or their priority changes. Use the Motion status page for detailed release execution and the Motion spec for engineering requirements; do not treat historical prompts/reports as active plans.
 
 ### FastHTML 0.14.x & HTMX 4 Integration Strategy
 
@@ -72,9 +79,9 @@ These items are intentionally tracked here so they are not lost between releases
 ## Overall Progress to v1.0
 
 ```text
-Latest tag:    v0.9.1
-UI registry:   179 components in the current source tree
-Next roadmap:  M1 Mobile Wave (M0 cleanup is complete)
+Latest tag:    v0.10.3
+UI registry:   203 components in the current source tree
+Next roadmap:  v0.11.0 Motion candidate (M1 Mobile Wave is shipped)
 
 ```
 
@@ -94,7 +101,7 @@ Next roadmap:  M1 Mobile Wave (M0 cleanup is complete)
 | 8 | +13 core primitives (Stack, Cluster, Center, PageHeader, KeyValueList, RecordDetail, CodeBlock, JsonViewer, FormSection, PollUntil) + visual primitives (FlipCard, TiltCard, RevealCard, GlowCard, 7 loaders, ProgressRing, GradientButton, FloatingActionButton, ParallaxSection) | ✅ Complete | May 2026 |
 | 9 | Math, Switcher, SplitPane, SearchBar, ProfileDropdown, DataCard, FilePreview | ✅ Complete | Aug 2026 |
 
-**Phase 8 shipped 152 registered UI components. The current source tree registers 179.**
+**Phase 8 shipped 152 registered UI components. The current source tree registers 203.**
 
 ---
 
@@ -657,11 +664,11 @@ The no-dependency core primitive wave (`Stack`, `Cluster`, `Center`,
 `PageHeader`, `KeyValueList`, `RecordDetail`, `CodeBlock`, `JsonViewer`,
 `FormSection`, and `PollUntil`) shipped in v0.8.0. Do not schedule it as future work.
 
-The current delivery is **M1 Mobile Wave**, followed by **M2 Offline PWA**;
-`ROADMAP_EXPANDED.md` holds the milestone list. The `plots`, `agents`, and `ml`
-packs remain future candidates without a committed release slot. A Plotly-based
-optional plotting integration is my recommended next proposal for the data/ML
-track after the current mobile/offline sequence.
+The M1 Mobile Wave and offline PWA work are in the tagged v0.10.x history. The
+current candidate is optional GSAP Motion for v0.11.0; `plots`, `agents`, and
+`ml` packs remain future candidates without a committed release slot. A
+Plotly-based optional plotting integration remains a proposal for the data/ML
+track after the Motion candidate.
 
 ### v0.10.0 Mobile Wave
 
@@ -835,9 +842,9 @@ What Faststrap intentionally *won't* do:
 
 ## Success Metrics
 
-| Metric | v0.4.5 | v0.6.0 | v0.9.1 (latest tag) | v1.0.0 |
+| Metric | v0.4.5 | v0.6.0 | v0.10.3 (latest tag) | v1.0.0 |
 |--------|--------|--------|--------------|--------|
-| Components | 38 | 109+ | 179 registered in current source tree | 200+ |
+| Components | 38 | 109+ | 203 registered in current source tree | 200+ |
 | Tests | 230+ | 683 | Track from CI | 800+ |
 | Coverage | 85%+ | 90%+ | Track from CI | 95%+ |
 | Contributors | 15+ | 15+ | Track from repository history | 50+ |
@@ -882,6 +889,6 @@ Your votes directly influence what gets built next.
 ---
 
 **Last Updated: October 2026**
-**Latest tag: v0.9.1; current source includes v0.10.0 Mobile Wave changes listed in `CHANGELOG.md`**
+**Latest tag: v0.10.3; the v0.11.0 Motion integration remains an unreleased candidate**
 
 **Let's build the definitive UI library for FastHTML  together.**

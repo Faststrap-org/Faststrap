@@ -593,10 +593,10 @@ Comprehensive examples organized by learning path:
 
 ## Current Release Snapshot
 
-The latest tagged release is **v0.9.1**. The current source tree includes any follow-up work recorded under `[Unreleased]` in `CHANGELOG.md`.
+The latest tagged release is **v0.10.3**. The current source tree includes any follow-up work recorded under `[Unreleased]` in `CHANGELOG.md`; the v0.11.0 Motion work remains an unreleased candidate until tagged and published.
 
 - **203 registered UI components** in the current source tree across forms, display, feedback, navigation, layout, and patterns.
-- **245 names in `faststrap.__all__`**, plus HTMX presets, SEO/PWA helpers, and optional integrations.
+- **275 names in `faststrap.__all__`**, plus HTMX presets, SEO/PWA helpers, and optional integrations.
 - **Optional integrations** for Chart.js, GSAP, and Markdown (`pip install faststrap[markdown]` required for the `Markdown` display component).
 - **Discovery APIs** including `list_components()`, `find_components()`, `get_components_by_pattern()`, and `list_component_metadata()`.
 - **Documentation structure** with component index, architecture guide, upgrade guide, performance guide, and custom component guide.
