@@ -5,7 +5,7 @@ All notable changes to Faststrap will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.1] - 2026-12-18
 
 ### Added
 
@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Selective plugin loading (`plugins=...`) and self-hosting (`asset_base=...`) on `add_gsap()` / `gsap_assets()`, with warn-and-merge on repeated `add_gsap()` calls.
   - 14 runnable practical demonstrations in `examples/motion_demos/` (`DEMO-01`..`DEMO-14`), a curated gallery, and three visually distinct flagship apps (product story, operations dashboard, and timeline lab).
   - Required Playwright browser CI job in `.github/workflows/test.yml`; local remediation and release caveats are tracked in `faststrap_motion_engineering_bundle/`.
+
+### Fixed
+
+- Hardened GSAP runtime lifecycle handling: ScrollTrigger and paused-timeline content no longer gets exposed by the generic visibility timer before activation; failed custom effects remain isolated from valid neighboring declarations.
+- Made repeated `add_gsap()` calls preserve plugin-before-runtime script order and allow a later call to add the runtime once.
+- Preserved active animations during HTMX history snapshots, honored declined and non-replacing swaps during teardown, and covered the selected HTMX 2/4 history and swap paths in browser tests.
+- Corrected responsive animation ownership and named instance cleanup for deferred tweens, SplitText, QuickSetter, and interactive handlers. SplitText cleanup now removes only the accessible label Faststrap added.
+- Added ScrollTrigger support to `Gsap.type_text(scroll=Scroll(...))` and clarified plugin loading and progressive-enhancement behavior in the docs.
+- Corrected the `scroll_batch` example so child elements do not also declare competing load animations.
+- Verified wheel and source archive runtime inclusion and clean target installation; expanded the audit and release verification records.
 
 ## [0.10.3] - 2026-12-13
 
