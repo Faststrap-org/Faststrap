@@ -99,7 +99,7 @@ def Input(
 
     # ARIA for help text
     if help_text:
-        attrs["aria_describedby"] = f"{name}-help"
+        attrs["aria_describedby"] = f"{input_id}-help"
 
     # Convert remaining kwargs
     attrs.update(convert_attrs(kwargs))
@@ -128,7 +128,7 @@ def Input(
     elements.append(input_elem)
 
     if help_text:
-        help_elem = Small(help_text, cls="form-text text-muted", id=f"{name}-help")
+        help_elem = Small(help_text, cls="form-text text-muted", id=f"{input_id}-help")
         elements.append(help_elem)
 
     if validation_message and validation_state:

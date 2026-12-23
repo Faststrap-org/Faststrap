@@ -102,9 +102,13 @@ def render_svg(
         str,
         bleach_module.clean(
             svg,
-            tags=allowed_tags or DEFAULT_SVG_TAGS,
-            attributes=allowed_attributes or DEFAULT_SVG_ATTRIBUTES,
-            protocols=allowed_protocols or DEFAULT_SVG_PROTOCOLS,
+            tags=allowed_tags if allowed_tags is not None else DEFAULT_SVG_TAGS,
+            attributes=(
+                allowed_attributes if allowed_attributes is not None else DEFAULT_SVG_ATTRIBUTES
+            ),
+            protocols=(
+                allowed_protocols if allowed_protocols is not None else DEFAULT_SVG_PROTOCOLS
+            ),
             strip=True,
         ),
     )

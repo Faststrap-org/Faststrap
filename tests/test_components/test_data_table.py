@@ -2,9 +2,94 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
 from fasthtml.common import to_xml
 
 from faststrap import DataTable
+
+
+def test_from_query_preserves_projected_columns_and_server_page():
+    sa = pytest.importorskip("sqlalchemy")
+    from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+
+    class Base(DeclarativeBase):
+        pass
+
+    class Record(Base):
+        __tablename__ = "fs_datatable_projection"
+        id: Mapped[int] = mapped_column(primary_key=True)
+        name: Mapped[str]
+        team: Mapped[str]
+
+    engine = sa.create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        session.add_all(
+            [
+                Record(name="Alice", team="North"),
+                Record(name="Bob", team="South"),
+                Record(name="Cara", team="North"),
+            ]
+        )
+        session.commit()
+        table = DataTable.from_query(
+            sa.select(Record.name, Record.team),
+            session=session,
+            columns=["name", "team"],
+            search_columns=["team"],
+            search="North",
+            page=2,
+            per_page=1,
+            searchable=True,
+        )
+        html = to_xml(table)
+    assert "Cara" in html
+    assert "Alice" not in html
+    assert "North" in html
+
+
+def test_from_query_rejects_unknown_query_search_column():
+    sa = pytest.importorskip("sqlalchemy")
+    from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+
+    class Base(DeclarativeBase):
+        pass
+
+    class Record(Base):
+        __tablename__ = "fs_datatable_invalid_search"
+        id: Mapped[int] = mapped_column(primary_key=True)
+        name: Mapped[str]
+
+    engine = sa.create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session, pytest.raises(ValueError, match="search column"):
+        DataTable.from_query(
+            sa.select(Record), session=session, search="a", search_columns=["missing"]
+        )
+
+
+def test_data_table_polling_preserves_current_state():
+    html = to_xml(
+        DataTable(
+            [{"name": "Alice"}],
+            endpoint="/users?view=active",
+            filters={"team": "ops"},
+            searchable=True,
+            search="alice",
+            sort="name",
+            direction="desc",
+            sortable=True,
+            pagination=True,
+            page=3,
+            per_page=10,
+            poll_interval=15,
+        )
+    )
+    assert 'hx-get="/users?view=active&amp;team=ops&amp;q=alice' in html
+    assert "sort=name" in html
+    assert "direction=desc" in html
+    assert "page=3" in html
+    assert "per_page=10" in html
 
 
 def test_data_table_renders_sortable_headers_and_pagination():

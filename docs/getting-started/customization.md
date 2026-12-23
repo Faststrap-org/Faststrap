@@ -76,6 +76,12 @@ add_bootstrap(app, theme=my_brand)
 ### How it works
 This function generates a small CSS block that overwrites Bootstrap's internal variables. It ensures that everything using `variant="primary"` (Buttons, Alerts, Badges, etc.) will now use your custom purple color.
 
+The generated theme rules intentionally target Bootstrap component classes
+across the page, including `.card`, `.form-control`, and `.btn-primary`, so
+Faststrap themes stay consistent when components are composed. If a style
+should apply only to a custom component, use a namespaced selector with
+`theme_variant_css()` instead of changing a Bootstrap class globally.
+
 ### Built-in themes
 
 Faststrap includes these built-in theme names:

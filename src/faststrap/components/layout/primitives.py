@@ -10,7 +10,7 @@ from ...core._stability import stable
 from ...core.base import merge_classes
 from ...core.registry import register
 from ...core.theme import UNSET, resolve_defaults
-from ...utils.attrs import convert_attrs
+from ...utils.attrs import convert_attrs, merge_style
 
 Align = Literal["start", "center", "end", "stretch", "baseline"]
 Justify = Literal["start", "center", "end", "between", "around", "evenly"]
@@ -22,14 +22,6 @@ def _align_class(value: str | None) -> str:
 
 def _justify_class(value: str | None) -> str:
     return f"justify-content-{value}" if value else ""
-
-
-def _merge_style(base: str, user_style: Any) -> str:
-    if isinstance(user_style, str) and user_style.strip():
-        if not base.strip():
-            return user_style.strip()
-        return f"{base.rstrip('; ')}; {user_style.strip()}"
-    return base
 
 
 @register(category="layout")
@@ -137,6 +129,6 @@ def Center(
         )
     }
     if styles or user_style:
-        attrs["style"] = _merge_style(" ".join(styles), user_style)
+        attrs["style"] = merge_style(" ".join(styles), user_style)
     attrs.update(convert_attrs(kwargs))
     return Div(*children, **attrs)

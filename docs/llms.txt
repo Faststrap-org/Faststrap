@@ -2,7 +2,7 @@
 
 > Python-native Bootstrap 5 UI components for FastHTML - web apps, dashboards, data tools, and AI-friendly interfaces.
 
-**203 registered UI components** - **270 names in `faststrap.__all__`** - MIT - Python 3.10+ - FastHTML 0.14.13+
+**203 registered UI components** - **281 names in `faststrap.__all__`** - MIT - Python 3.10+ - FastHTML 0.14.13+
 
 ## Quick Start
 
@@ -38,7 +38,7 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 
 203 components registered via `@register`:
 
-### Display (63) - cards, tables, badges, charts, data viewers
+### Display (65) - cards, tables, badges, charts, data viewers
 
 - `AgentTrace` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/agent_ui/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/agent_ui.py))
 - `Avatar` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/display/avatar/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/avatar.py))
@@ -67,14 +67,15 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `Image` ([docs](https://faststrap-org.github.io/Faststrap/components/display/image/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/image.py))
 - `JsonViewer` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/structured.py))
 - `KPICard` (beta) ([docs](https://faststrap-org.github.io/Faststrap/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/stat_card.py))
+- `Kbd` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/display/kbd/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/kbd.py))
 - `KeyValueList` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/structured.py))
 - `ListItem` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/collections.py))
 - `ListView` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/collections.py))
 - `LogViewer` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/log_viewer.py))
-- `MapView` (experimental) - requires Bootstrap JS ([docs](https://faststrap-org.github.io/Faststrap/components/display/map-view/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/map_view.py))
+- `MapView` (experimental) ([docs](https://faststrap-org.github.io/Faststrap/components/display/map-view/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/map_view.py))
 - `Markdown` ([docs](https://faststrap-org.github.io/Faststrap/components/display/markdown/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/markdown.py))
-- `Math` (beta) - requires Bootstrap JS ([docs](https://faststrap-org.github.io/Faststrap/components/display/math/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/math.py))
-- `Mermaid` (beta) - requires Bootstrap JS ([docs](https://faststrap-org.github.io/Faststrap/components/display/mermaid/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/mermaid.py))
+- `Math` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/display/math/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/math.py))
+- `Mermaid` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/display/mermaid/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/mermaid.py))
 - `MessageThread` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/agent_ui/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/agent_ui.py))
 - `MetricCard` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/display/metric-card/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/stat_card.py))
 - `PdfViewer` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/app_shell_and_docs/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/pdf_viewer.py))
@@ -83,7 +84,7 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `ResourceList` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/app_shell_and_docs/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/resource_list.py))
 - `ResultCard` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/display/result-card/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/result_card.py))
 - `RevealCard` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/visual_cards.py))
-- `SSETarget` (beta) - requires Bootstrap JS ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/sse_target.py))
+- `SSETarget` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/sse_target.py))
 - `Sheet` - requires Bootstrap JS ([docs](https://faststrap-org.github.io/Faststrap/components/display/sheet/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/sheet.py))
 - `StatCard` (stable) ([docs](https://faststrap-org.github.io/Faststrap/api/presets/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/stat_card.py))
 - `StatusBadge` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/display/status-badge/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/status_badge.py))
@@ -95,6 +96,7 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `THead` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/table.py))
 - `TRow` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/table.py))
 - `Table` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/display/table/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/table.py))
+- `Tag` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/display/tag/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/tag.py))
 - `TextClamp` ([docs](https://faststrap-org.github.io/Faststrap/components/display/text-clamp/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/text_clamp.py))
 - `ThreadMessage` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/agent_ui/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/agent_ui.py))
 - `TiltCard` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/visual_cards.py))
@@ -148,7 +150,7 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `WarningToast` - requires Bootstrap JS ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/feedback/notifications.py))
 - `WaveLoader` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/feedback/loaders.py))
 
-### Forms (36) - inputs, buttons, pickers, validation surfaces
+### Forms (38) - inputs, buttons, pickers, validation surfaces
 
 - `Button` ([docs](https://faststrap-org.github.io/Faststrap/components/forms/button/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/button.py))
 - `ButtonGroup` ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/buttongroup.py))
@@ -175,6 +177,8 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `InputGroupText` ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/inputgroup.py))
 - `LiveValidationField` ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/errors.py))
 - `MultiSelect` ([docs](https://faststrap-org.github.io/Faststrap/components/forms/multi-select/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/multi_select.py))
+- `OTPInput` (stable) ([docs](https://faststrap-org.github.io/Faststrap/guides/upgrading/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/otp_input.py))
+- `OTPInputGroup` (stable) ([docs](https://faststrap-org.github.io/Faststrap/guides/upgrading/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/otp_input.py))
 - `Radio` ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/checks.py))
 - `Range` ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/checks.py))
 - `RangeSlider` ([docs](https://faststrap-org.github.io/Faststrap/components/forms/range-slider/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/range_slider.py))
@@ -187,8 +191,9 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `ValidationMessage` ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/errors.py))
 - `WizardStep` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/form_wizard.py))
 
-### Layout (22) - grid, containers, page scaffolding
+### Layout (24) - grid, containers, page scaffolding
 
+- `AspectRatio` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/layout/aspect-ratio/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/aspect_ratio.py))
 - `AuthLayout` (stable) ([docs](https://faststrap-org.github.io/Faststrap/layouts/auth/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/layouts/auth.py))
 - `Center` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/primitives.py))
 - `Cluster` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/primitives.py))
@@ -206,7 +211,8 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `Row` (stable) ([docs](https://faststrap-org.github.io/Faststrap/api/core/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/grid.py))
 - `SafeArea` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/layout/safe-area/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/safe_area.py))
 - `SectionHeader` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/layout/section-header/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/section_header.py))
-- `SplitPane` (experimental) - requires Bootstrap JS ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/split_pane.py))
+- `Separator` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/layout/separator/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/separator.py))
+- `SplitPane` (experimental) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/split_pane.py))
 - `Stack` (stable) ([docs](https://faststrap-org.github.io/Faststrap/components/index/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/primitives.py))
 - `StickyActionBar` (beta) ([docs](https://faststrap-org.github.io/Faststrap/components/layout/sticky-action-bar/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/sticky_action_bar.py))
 - `Switcher` (experimental) ([docs](https://faststrap-org.github.io/Faststrap/components/layout/switcher/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/layout/switcher.py))
@@ -286,7 +292,7 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `add_chartjs` ([docs](https://faststrap-org.github.io/Faststrap/integrations/chartjs/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/integrations/chartjs.py))
 - `add_gsap` ([docs](https://faststrap-org.github.io/Faststrap/integrations/gsap/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/integrations/gsap.py))
 - `add_pwa` ([docs](https://faststrap-org.github.io/Faststrap/PWA_GUIDE/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/pwa/core.py))
-- `beta` ([docs](https://faststrap-org.github.io/Faststrap/components/agent_ui/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/_stability.py))
+- `beta` ([docs](https://faststrap-org.github.io/Faststrap/api/registry/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/_stability.py))
 - `chartjs_assets` ([docs](https://faststrap-org.github.io/Faststrap/integrations/chartjs/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/integrations/chartjs.py))
 - `cleanup_static_resources` ([docs](https://faststrap-org.github.io/Faststrap/api/core/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/utils/static_management.py))
 - `convert_attrs` ([docs](https://faststrap-org.github.io/Faststrap/api/core/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/utils/attrs.py))
@@ -294,7 +300,7 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `datatable_export_params` ([docs](https://faststrap-org.github.io/Faststrap/api/utils/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/data_table.py))
 - `datatable_page_url` ([docs](https://faststrap-org.github.io/Faststrap/api/utils/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/data_table.py))
 - `datatable_query_params` ([docs](https://faststrap-org.github.io/Faststrap/api/utils/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/display/data_table.py))
-- `experimental` ([docs](https://faststrap-org.github.io/Faststrap/guides/htmx-compatibility/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/_stability.py))
+- `experimental` ([docs](https://faststrap-org.github.io/Faststrap/api/registry/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/_stability.py))
 - `extract_field_error` ([docs](https://faststrap-org.github.io/Faststrap/api/utils/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/components/forms/errors.py))
 - `find_components` ([docs](https://faststrap-org.github.io/Faststrap/api/core/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/registry.py))
 - `get_assets` ([docs](https://faststrap-org.github.io/Faststrap/api/core/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/assets.py))
@@ -314,7 +320,7 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `reset_component_defaults` ([docs](https://faststrap-org.github.io/Faststrap/api/core/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/theme.py))
 - `resolve_defaults` ([docs](https://faststrap-org.github.io/Faststrap/api/defaults/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/theme.py))
 - `set_component_defaults` ([docs](https://faststrap-org.github.io/Faststrap/api/core/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/theme.py))
-- `stable` ([docs](https://faststrap-org.github.io/Faststrap/guides/custom-components/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/_stability.py))
+- `stable` ([docs](https://faststrap-org.github.io/Faststrap/api/registry/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/_stability.py))
 - `theme_variant_css` ([docs](https://faststrap-org.github.io/Faststrap/api/core/) - [source](https://github.com/Faststrap-org/Faststrap/blob/main/src/faststrap/core/theme.py))
 
 ## Type Aliases & Constants
@@ -339,13 +345,18 @@ Install: `pip install faststrap` (optional: `pip install faststrap[markdown]`).
 - `GSAP_VERSION` (faststrap)
 - `Gsap` (faststrap.integrations.gsap)
 - `GsapReveal` (faststrap.integrations.gsap)
+- `GsapTimeline` (faststrap.integrations.gsap)
 - `Icon` (faststrap.utils.icons)
+- `Label` (faststrap.integrations.gsap)
 - `LiveRegion` (faststrap.accessibility)
 - `Motion` (faststrap.integrations.gsap)
+- `NestedTimeline` (faststrap.integrations.gsap)
 - `PageMeta` (faststrap.seo.page_meta)
 - `PdfEmbed` (faststrap.components.display.pdf_viewer)
 - `PwaMeta` (faststrap.pwa.core)
+- `Scroll` (faststrap.integrations.gsap)
 - `SkipLink` (faststrap.accessibility)
+- `Step` (faststrap.integrations.gsap)
 - `StructuredData` (faststrap.seo.structured_data)
 - `Theme` (faststrap.core.theme)
 - `ToastPlacement` (faststrap.components.feedback.modern_toast)

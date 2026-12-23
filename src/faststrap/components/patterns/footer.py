@@ -3,6 +3,7 @@
 Modern multi-column footer with branding, links, social icons, and copyright.
 """
 
+from datetime import date
 from typing import Any
 
 from fasthtml.common import A, Div, Footer, Hr, P, Span
@@ -37,7 +38,7 @@ def FooterModern(
         tagline: Optional tagline under brand
         columns: List of column dicts with 'title' and 'links' (list of dicts with 'text' and 'href')
         social_links: List of social link dicts with 'icon' and 'href'
-        copyright_text: Copyright text (default: "© 2024 All rights reserved")
+        copyright_text: Copyright text (default: current year and "All rights reserved")
         bg_variant: Background color variant
         text_variant: Text color variant
         **kwargs: Additional HTML attributes
@@ -96,7 +97,7 @@ def FooterModern(
     if social_links is None:
         social_links = []
     if copyright_text is None:
-        copyright_text = f"© {2026} All rights reserved"
+        copyright_text = f"© {date.today().year} All rights reserved"
 
     # Build brand section
     brand_section = None
@@ -155,6 +156,8 @@ def FooterModern(
                 A(
                     Icon(social.get("icon", "")),
                     href=social.get("href", "#"),
+                    aria_label=social.get("label")
+                    or str(social.get("icon", "Social link")).replace("-", " ").title(),
                     cls=f"text-{c_text_variant} me-3 fs-4",
                     target="_blank",
                     rel="noopener noreferrer",

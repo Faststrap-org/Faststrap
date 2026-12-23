@@ -32,6 +32,21 @@ class TestListGroup:
         # Implementation decided to return Div for numbered to handle complex content better potentially
         assert "<div" in html
 
+    def test_action_groups_use_flow_content_with_list_roles(self):
+        html = to_xml(
+            ListGroup(
+                ListGroupItem("Details", href="/details"),
+                ListGroupItem("Archive", action=True),
+                ListGroupItem("Plain"),
+            )
+        )
+        assert "<ul" not in html
+        assert 'role="list"' in html
+        assert html.count('role="listitem"') == 3
+        assert '<a href="/details" class="list-group-item' in html
+        assert '<button type="button" class="list-group-item' in html
+        assert 'role="listitem" class="list-group-item"' in html
+
     def test_horizontal(self):
         """Horizontal variants."""
         lg = ListGroup(horizontal=True)

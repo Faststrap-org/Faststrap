@@ -68,20 +68,41 @@ def ChartJS(
 (() => {{
   const init = () => {{
     const canvas = document.getElementById({chart_id!r});
-    if (!canvas || !window.Chart || canvas.dataset.fsChartjsInit === "true") return;
+    if (!canvas) {{
+      document.removeEventListener(afterSwapEvent, init);
+      document.removeEventListener(beforeCleanupEvent, cleanup);
+      return;
+    }}
+    if (!canvas.isConnected) {{
+      const stale = window.Chart && window.Chart.getChart(canvas);
+      if (stale) stale.destroy();
+      document.removeEventListener(afterSwapEvent, init);
+      document.removeEventListener(beforeCleanupEvent, cleanup);
+      return;
+    }}
+    if (!window.Chart || canvas.dataset.fsChartjsInit === "true") return;
     canvas.dataset.fsChartjsInit = "true";
     new window.Chart(canvas, {config_json});
+  }};
+  const afterSwapEvent = (window.FaststrapHtmx && window.FaststrapHtmx.resolve("htmx:afterSwap")) || "htmx:afterSwap";
+  const beforeCleanupEvent = (window.FaststrapHtmx && window.FaststrapHtmx.resolve("htmx:beforeCleanupElement")) || "htmx:beforeCleanupElement";
+  const cleanup = (event) => {{
+    const canvas = document.getElementById({chart_id!r});
+    const removed = event.detail && event.detail.elt;
+    if (!canvas || (removed && removed !== canvas && !removed.contains(canvas))) return;
+    const chart = window.Chart && window.Chart.getChart(canvas);
+    if (chart) chart.destroy();
+    delete canvas.dataset.fsChartjsInit;
+    document.removeEventListener(afterSwapEvent, init);
+    document.removeEventListener(beforeCleanupEvent, cleanup);
   }};
   if (document.readyState === "loading") {{
     document.addEventListener("DOMContentLoaded", init);
   }} else {{
     init();
   }}
-  document.addEventListener(
-    (window.FaststrapHtmx && window.FaststrapHtmx.resolve("htmx:afterSwap")) ||
-      "htmx:afterSwap",
-    init
-  );
+  document.addEventListener(afterSwapEvent, init);
+  document.addEventListener(beforeCleanupEvent, cleanup);
 }})();
 """
 

@@ -51,13 +51,25 @@ def _stringify_attr_value(value: Any) -> str:
     return str(value)
 
 
-def _merge_style(existing: str | None, addition: str | None) -> str | None:
-    if not addition:
-        return existing
-    if not existing:
-        return addition
-    # Ensure a single separator
-    return f"{existing.rstrip('; ')}; {addition.lstrip('; ')}"
+def merge_style(
+    required: str | dict[str, Any] | None,
+    caller: str | dict[str, Any] | None,
+) -> str | None:
+    """Merge component-required and caller styles with caller declarations last.
+
+    Mapping keys use Python-friendly underscore conversion. Keeping caller
+    declarations last lets an application override a component default while
+    retaining required CSS variables and styles that were not overridden.
+    """
+    required_text = _style_to_string(required) if isinstance(required, dict) else required
+    caller_text = _style_to_string(caller) if isinstance(caller, dict) else caller
+    required_text = required_text.strip() if isinstance(required_text, str) else None
+    caller_text = caller_text.strip() if isinstance(caller_text, str) else None
+    if not caller_text:
+        return required_text or None
+    if not required_text:
+        return caller_text
+    return f"{required_text.rstrip('; ')}; {caller_text.lstrip('; ')}"
 
 
 def convert_attrs(kwargs: dict[str, Any]) -> dict[str, Any]:
@@ -104,7 +116,7 @@ def convert_attrs(kwargs: dict[str, Any]) -> dict[str, Any]:
             if not key.startswith("--"):
                 key = f"--{_css_key(key)}"
             css_style[key] = v
-        style_str = _merge_style(style_str, _style_to_string(css_style))
+        style_str = merge_style(style_str, _style_to_string(css_style))
 
     # ---- Convert regular attributes ---------------------------------------
     for k, v in kwargs.items():

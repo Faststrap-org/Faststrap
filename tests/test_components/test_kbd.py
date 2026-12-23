@@ -19,8 +19,8 @@ def test_kbd_light_variant():
     kbd = Kbd("A")
     html = to_xml(kbd)
 
-    assert "bg-light" in html
-    assert "text-dark" in html
+    assert "bg-body-tertiary" in html
+    assert "text-body" in html
 
 
 def test_kbd_dark_variant():

@@ -283,6 +283,27 @@ _FASTSTRAP_THEME_TOKEN_NAMES = {
 # ============================================================================
 
 
+def _relative_luminance(hex_color: str) -> float:
+    value = hex_color.lstrip("#")
+    if len(value) == 3:
+        value = "".join(char * 2 for char in value)
+    if len(value) != 6:
+        return 0.0
+    channels = [int(value[index : index + 2], 16) / 255 for index in (0, 2, 4)]
+    linear = [
+        channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+        for channel in channels
+    ]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def _on_color(background: str) -> str:
+    luminance = _relative_luminance(background)
+    white_contrast = 1.05 / (luminance + 0.05)
+    black_contrast = (luminance + 0.05) / 0.05
+    return "#ffffff" if white_contrast >= black_contrast else "#000000"
+
+
 class Theme:
     """Theme definition for Faststrap.
 
@@ -307,7 +328,6 @@ class Theme:
         """Get CSS variables for a specific mode."""
         base_mode_vars = _LIGHT_MODE_VARS if mode == "light" else _DARK_MODE_VARS
         merged = {**base_mode_vars, **self.variables}
-
         mode_suffix = f"-{mode}"
         opposite_suffix = "-dark" if mode == "light" else "-light"
         for key, value in self.variables.items():
@@ -316,6 +336,9 @@ class Theme:
                 merged.pop(key, None)
             elif key.endswith(opposite_suffix):
                 merged.pop(key, None)
+
+        if "--fs-on-primary" not in self.variables:
+            merged["--fs-on-primary"] = _on_color(merged.get("--bs-primary", "#0d6efd"))
 
         # Smart mapping: If user provided a "dark" or "light" color,
         # use it for the body background in that mode.
@@ -375,10 +398,10 @@ class Theme:
 
 /* Component overrides for custom theme colors */
 .btn-primary {{
+    --bs-btn-color: var(--fs-on-primary); --bs-btn-hover-color: var(--fs-on-primary); --bs-btn-active-color: var(--fs-on-primary);
     --bs-btn-bg: var(--bs-primary); --bs-btn-border-color: var(--bs-primary);
-    --bs-btn-hover-bg: var(--bs-primary); --bs-btn-hover-border-color: var(--bs-primary);
-    --bs-btn-active-bg: var(--bs-primary); --bs-btn-active-border-color: var(--bs-primary);
-    filter: saturate(1.2) brightness(0.95);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--bs-primary), black 10%); --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+    --bs-btn-active-bg: color-mix(in srgb, var(--bs-primary), black 16%); --bs-btn-active-border-color: var(--bs-btn-active-bg);
 }}
 .btn-secondary {{ --bs-btn-bg: var(--bs-secondary); --bs-btn-border-color: var(--bs-secondary); }}
 .btn-success {{ --bs-btn-bg: var(--bs-success); --bs-btn-border-color: var(--bs-success); }}
@@ -386,9 +409,9 @@ class Theme:
 .btn-warning {{ --bs-btn-bg: var(--bs-warning); --bs-btn-border-color: var(--bs-warning); }}
 .btn-info {{ --bs-btn-bg: var(--bs-info); --bs-btn-border-color: var(--bs-info); }}
 
-.badge.bg-primary {{ background-color: var(--bs-primary) !important; }}
+.badge.bg-primary {{ background-color: var(--bs-primary) !important; color: var(--fs-on-primary) !important; }}
 .badge.bg-secondary {{ background-color: var(--bs-secondary) !important; }}
-.text-bg-primary {{ background-color: var(--bs-primary) !important; }}
+.text-bg-primary {{ background-color: var(--bs-primary) !important; color: var(--fs-on-primary) !important; }}
 .text-bg-secondary {{ background-color: var(--bs-secondary) !important; }}
 
 .progress-bar {{ background-color: var(--bs-primary); }}

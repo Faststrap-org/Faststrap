@@ -79,6 +79,9 @@ def Table(
     See Also:
         Bootstrap docs: https://getbootstrap.com/docs/5.3/content/tables/
     """
+    if bordered and borderless:
+        raise ValueError("bordered and borderless are mutually exclusive")
+
     # Build table classes
     classes = ["table"]
 

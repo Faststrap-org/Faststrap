@@ -35,6 +35,10 @@ def Separator(
         FastHTML Div element with separator styling
     """
     user_cls = kwargs.pop("cls", "")
+    if spacing is not None and not 0 <= spacing <= 5:
+        raise ValueError("spacing must be between 0 and 5")
+    if thickness is not None and thickness < 1:
+        raise ValueError("thickness must be a positive pixel value")
 
     if orientation == "vertical":
         classes = ["vr"]
@@ -68,13 +72,13 @@ def Separator(
                 "aria-orientation": "horizontal",
             }
             if spacing is not None:
-                attrs["style"] = " ".join(style_parts)
+                attrs["style"] = f"margin-block: {spacing * 0.25}rem;"
             attrs.update(convert_attrs(kwargs))
 
             return Div(
-                Div(cls=line_cls),
+                Div(cls=line_cls, style=f"border-top-width: {thickness or 1}px;"),
                 Span(label, cls=label_cls),
-                Div(cls=line_cls),
+                Div(cls=line_cls, style=f"border-top-width: {thickness or 1}px;"),
                 **attrs,
             )
         else:

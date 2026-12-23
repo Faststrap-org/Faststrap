@@ -403,7 +403,8 @@ def ModernToastStack(
         "data_fs_position": resolved_placement.position,
         "data_fs_max_visible": str(max_visible),
         "data_fs_gutter": str(resolved_placement.gutter),
-        "style": f"z-index: var(--fs-toast-z-index, 1080); padding: var(--fs-toast-offset, 16px); {offset_style}",
+        "style": "z-index: var(--fs-toast-z-index, var(--fs-layer-notification, 1080)); "
+        f"padding: var(--fs-toast-offset, 16px); {offset_style}",
     }
     attrs.update(convert_attrs(kwargs))
     return Div(*toasts, **attrs)

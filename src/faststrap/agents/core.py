@@ -192,7 +192,7 @@ def build_agent_manifest(
         route_path = meta.get("path") or getattr(route, "path", "/")
         methods = sorted(getattr(route, "methods", ()) or [meta.get("method", "POST")])
         method = meta.get("method") or methods[0]
-        key = (str(meta.get("name", "")), str(route_path))
+        key = (str(method).upper(), str(route_path))
         if key in seen:
             continue
         seen.add(key)

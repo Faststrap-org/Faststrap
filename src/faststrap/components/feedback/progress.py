@@ -43,11 +43,10 @@ def Progress(
     c_striped = cfg.get("striped", False)
     c_animated = cfg.get("animated", False)
 
-    # Calculate percentage (guard against zero/negative max)
-    if max_value <= 0:
-        pct: float = 0.0
-    else:
-        pct = min(100.0, max(0.0, (value / max_value) * 100))
+    # Keep visual and ARIA values on the same bounded range.
+    bounded_max = max(1, max_value)
+    bounded_value = min(bounded_max, max(0, value))
+    pct = (bounded_value / bounded_max) * 100
 
     # Build bar classes
     bar_classes = ["progress-bar"]
@@ -63,9 +62,9 @@ def Progress(
         label or "",
         cls=" ".join(bar_classes),
         role="progressbar",
-        aria_valuenow=value,
+        aria_valuenow=bounded_value,
         aria_valuemin=0,
-        aria_valuemax=max_value,
+        aria_valuemax=bounded_max,
         style=f"width: {pct}%",
     )
 
@@ -96,7 +95,10 @@ def ProgressBar(
     """Individual progress bar for stacked progress bars."""
     # Resolve API defaults
     cfg = resolve_defaults(
-        "Progress", variant=variant, striped=striped, animated=animated  # Reusing Progress defaults
+        "Progress",
+        variant=variant,
+        striped=striped,
+        animated=animated,  # Reusing Progress defaults
     )
 
     c_variant = cfg.get("variant", "primary")
@@ -104,10 +106,9 @@ def ProgressBar(
     c_animated = cfg.get("animated", False)
 
     # Calculate percentage (guard against zero/negative max)
-    if max_value <= 0:
-        pct: float = 0.0
-    else:
-        pct = min(100.0, max(0.0, (value / max_value) * 100))
+    bounded_max = max(1, max_value)
+    bounded_value = min(bounded_max, max(0, value))
+    pct = (bounded_value / bounded_max) * 100
 
     # Build classes
     classes = ["progress-bar"]
@@ -126,9 +127,9 @@ def ProgressBar(
     attrs: dict[str, Any] = {
         "cls": cls,
         "role": "progressbar",
-        "aria_valuenow": value,
+        "aria_valuenow": bounded_value,
         "aria_valuemin": 0,
-        "aria_valuemax": max_value,
+        "aria_valuemax": bounded_max,
         "style": f"width: {pct}%",
     }
 

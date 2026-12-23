@@ -2,134 +2,16 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
+from uuid import uuid4
 
-from fasthtml.common import Div, NotStr, Script, Style
+from fasthtml.common import Button, Div
 
 from ...core._stability import experimental
 from ...core.base import merge_classes
 from ...core.registry import register
 from ...utils.attrs import convert_attrs
-
-_SPLITPANE_CSS = """
-.faststrap-split-pane {
-  display: flex;
-  flex-direction: row;
-  overflow: hidden;
-}
-.faststrap-split-pane-stack {
-  flex-direction: column;
-}
-.faststrap-split-pane-left,
-.faststrap-split-pane-right {
-  overflow: auto;
-  min-height: 0;
-}
-.faststrap-split-pane-left {
-  flex-shrink: 0;
-}
-.faststrap-split-pane-right {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.faststrap-split-pane-divider {
-  flex-shrink: 0;
-  cursor: col-resize;
-  touch-action: none;
-}
-.faststrap-split-pane-stack .faststrap-split-pane-divider {
-  cursor: row-resize;
-}
-"""
-
-_SPLITPANE_JS = """
-(function() {
-  function initSplitPane(container) {
-    if (container.dataset.fsSplitInit === 'true') return;
-    container.dataset.fsSplitInit = 'true';
-
-    const left = container.querySelector(':scope > .faststrap-split-pane-left');
-    const divider = container.querySelector(':scope > .faststrap-split-pane-divider');
-    const right = container.querySelector(':scope > .faststrap-split-pane-right');
-    if (!left || !divider || !right) return;
-
-    const isStacked = container.classList.contains('faststrap-split-pane-stack');
-    const minLeft = parseFloat(left.style.minWidth || left.dataset.fsSplitMinLeft || '200');
-    const maxLeft = parseFloat(left.style.maxWidth || left.dataset.fsSplitMaxLeft || '50');
-    const dividerWidth = parseFloat(divider.style.width || divider.dataset.fsSplitDividerWidth || '4');
-
-    function applyRatio(ratio) {
-      const clamped = Math.max(minLeft, Math.min(maxLeft, ratio));
-      left.style.width = `calc(${clamped}% - ${dividerWidth}px)`;
-      left.style.flex = `0 0 calc(${clamped}% - ${dividerWidth}px)`;
-      right.style.width = `calc(${100 - clamped}% - ${dividerWidth}px)`;
-      right.style.flex = `0 0 calc(${100 - clamped}% - ${dividerWidth}px)`;
-    }
-
-    function getClientAxis(e) {
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return isStacked ? clientY : clientX;
-    }
-
-    function getSizeAxis() {
-      return isStacked ? container.offsetHeight : container.offsetWidth;
-    }
-
-    applyRatio(parseFloat(left.style.width || '30') || 30);
-
-    function onStart(e) {
-      e.preventDefault();
-      const startPos = getClientAxis(e);
-      const startSize = getSizeAxis();
-      const startLeftWidth = left.getBoundingClientRect().width;
-      const startRatio = (startLeftWidth / startSize) * 100;
-
-      function onMove(ev) {
-        const currentPos = getClientAxis(ev);
-        const delta = currentPos - startPos;
-        const newRatio = startRatio + (delta / startSize) * 100;
-        applyRatio(newRatio);
-      }
-
-      function onUp() {
-        document.removeEventListener('mousemove', onMove);
-        document.removeEventListener('mouseup', onUp);
-        document.removeEventListener('touchmove', onMove);
-        document.removeEventListener('touchend', onUp);
-      }
-
-      document.addEventListener('mousemove', onMove);
-      document.addEventListener('mouseup', onUp);
-      document.addEventListener('touchmove', onMove, { passive: false });
-      document.addEventListener('touchend', onUp);
-    }
-
-    divider.addEventListener('mousedown', onStart);
-    divider.addEventListener('touchstart', onStart, { passive: false });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('.faststrap-split-pane').forEach(initSplitPane);
-    });
-  } else {
-    document.querySelectorAll('.faststrap-split-pane').forEach(initSplitPane);
-  }
-
-  if (window.htmx) {
-    const reinitSplit = (evt, elt) => {
-      const scope = elt || (evt.detail && evt.detail.elt);
-      (scope || document).querySelectorAll('.faststrap-split-pane').forEach(initSplitPane);
-    };
-    if (window.FaststrapHtmx) {
-      window.FaststrapHtmx.onSwap(reinitSplit);
-    } else {
-      document.body.addEventListener('htmx:afterSwap', reinitSplit);
-    }
-  }
-})();
-"""
 
 
 def _normalize_breakpoint(bp: str | None) -> str | None:
@@ -141,7 +23,23 @@ def _normalize_breakpoint(bp: str | None) -> str | None:
     return bp
 
 
-@register(category="layout", requires_js=True)
+def _ratio_value(value: str, name: str) -> float:
+    try:
+        parsed = float(value.strip().removesuffix("%"))
+    except (AttributeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a percentage") from exc
+    if not 0 <= parsed <= 100:
+        raise ValueError(f"{name} must be between 0% and 100%")
+    return parsed
+
+
+def _length_value(value: str, name: str) -> str:
+    if not re.fullmatch(r"(?:\d+(?:\.\d+)?)(?:px|%)", value.strip()):
+        raise ValueError(f"{name} must be a px or % length")
+    return value.strip()
+
+
+@register(category="layout", requires_faststrap_runtime=True)
 @experimental
 def SplitPane(
     left: Any,
@@ -178,12 +76,23 @@ def SplitPane(
         FastHTML ``Div`` element with resizable split-pane layout.
     """
     stack_on = _normalize_breakpoint(stack_on)
+    ratio_parts = initial_ratio.split("/")
+    if len(ratio_parts) != 2:
+        raise ValueError("initial_ratio must use the '30/70' percentage format")
+    left_ratio = _ratio_value(ratio_parts[0], "initial_ratio left value")
+    right_ratio = _ratio_value(ratio_parts[1], "initial_ratio right value")
+    if left_ratio <= 0 or right_ratio <= 0 or abs(left_ratio + right_ratio - 100) > 0.01:
+        raise ValueError("initial_ratio values must be positive and sum to 100")
+    min_left = _length_value(min_left, "min_left")
+    max_left = _length_value(max_left, "max_left")
+    divider_width = _length_value(divider_width, "divider_width")
 
     user_cls = kwargs.pop("cls", "")
     classes = ["faststrap-split-pane"]
     if stack_on:
         classes.append(f"flex-{stack_on}-row")
         classes.append("flex-column")
+        classes.append("faststrap-split-pane-stack")
     else:
         classes.append("d-flex")
         classes.append("flex-row")
@@ -194,8 +103,8 @@ def SplitPane(
         "data_fs_split_max_left": max_left,
         "data_fs_split_divider_width": divider_width,
     }
-    if initial_ratio:
-        attrs["data_fs_split_ratio"] = initial_ratio
+    attrs["data_fs_split_ratio"] = f"{left_ratio:g}/{right_ratio:g}"
+    attrs["data_fs_split_stack_on"] = stack_on or "none"
     if collapsible:
         attrs["data_fs_split_collapsible"] = "true"
     if collapsed:
@@ -204,18 +113,30 @@ def SplitPane(
 
     left_style: dict[str, str] = {}
     right_style: dict[str, str] = {}
-    if initial_ratio:
-        parts = initial_ratio.split("/")
-        if len(parts) == 2:
-            left_style["width"] = f"calc({parts[0].strip()}% - {divider_width})"
-            left_style["flex"] = f"0 0 calc({parts[0].strip()}% - {divider_width})"
-            right_style["width"] = f"calc({parts[1].strip()}% - {divider_width})"
-            right_style["flex"] = f"0 0 calc({parts[1].strip()}% - {divider_width})"
+    left_style["flex"] = f"0 0 {left_ratio:g}%"
+    right_style["flex"] = f"1 1 {right_ratio:g}%"
 
     left_cls = merge_classes("faststrap-split-pane-left", "")
     right_cls = merge_classes("faststrap-split-pane-right", "")
+    left_id = f"split-left-{uuid4().hex}"
 
-    left_attrs: dict[str, Any] = {"cls": left_cls}
+    left_children: list[Any] = []
+    if collapsible:
+        left_children.append(
+            Button(
+                "Expand pane" if collapsed else "Collapse pane",
+                type="button",
+                variant="secondary",
+                outline=True,
+                size="sm",
+                cls="faststrap-split-pane-toggle mb-2",
+                aria_controls=left_id,
+                aria_expanded="false" if collapsed else "true",
+                data_fs_split_toggle="true",
+            )
+        )
+    left_children.append(Div(left, cls="faststrap-split-pane-left-content"))
+    left_attrs: dict[str, Any] = {"cls": left_cls, "id": left_id}
     if left_style:
         left_attrs["style"] = left_style
 
@@ -226,20 +147,17 @@ def SplitPane(
     divider = Div(
         "",
         cls="faststrap-split-pane-divider",
-        style=f"width: {divider_width}; background: transparent;",
+        role="separator",
+        tabindex="0",
+        aria_orientation="vertical",
+        aria_label="Resize panes",
+        data_fs_split_divider="true",
     )
 
     children = [
-        Div(left, **left_attrs),
+        Div(*left_children, **left_attrs),
         divider,
         Div(right, **right_attrs),
     ]
 
-    style_css = Style(_SPLITPANE_CSS)
-    init_js = Script(NotStr(_SPLITPANE_JS), defer_=True)
-
-    return Div(
-        style_css,
-        init_js,
-        Div(*children, **attrs),
-    )
+    return Div(*children, **attrs)

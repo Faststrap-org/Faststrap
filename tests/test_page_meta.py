@@ -36,3 +36,12 @@ def test_page_meta_omits_empty_canonical():
     tags = PageMeta(title="My Page")
     html = "".join(str(t) for t in tags)
     assert 'rel="canonical"' not in html
+
+
+def test_page_meta_accepts_seo_named_og_type_alias():
+    from faststrap import SEO
+
+    direct = "".join(str(tag) for tag in SEO(og_type="article", title="Article"))
+    composed = "".join(str(tag) for tag in PageMeta(title="Article", og_type="article"))
+    assert 'property="og:type" content="article"' in direct
+    assert 'property="og:type" content="article"' in composed

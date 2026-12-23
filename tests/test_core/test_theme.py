@@ -4,8 +4,11 @@ from fasthtml.common import FastHTML
 from faststrap.core import assets as assets_module
 from faststrap.core.assets import add_bootstrap
 from faststrap.core.theme import (
+    _BUILTIN_THEMES,
     UNSET,
     Theme,
+    _on_color,
+    _relative_luminance,
     create_theme,
     get_builtin_theme,
     reset_component_defaults,
@@ -42,6 +45,17 @@ def test_builtin_themes_are_cached():
     t2 = get_builtin_theme("green-nature")
 
     assert t1 is t2
+
+
+def test_builtin_theme_primary_foreground_pairs_meet_aa_contrast():
+    for variables in _BUILTIN_THEMES.values():
+        background = variables["--bs-primary"]
+        foreground = _on_color(background)
+        l1 = _relative_luminance(background)
+        l2 = _relative_luminance(foreground)
+        ratio = (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+        assert ratio >= 4.5
+        assert Theme(variables)._get_mode_vars("light")["--fs-on-primary"] == foreground
 
 
 def test_theme_css_generation():

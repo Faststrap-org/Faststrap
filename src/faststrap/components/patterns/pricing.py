@@ -19,6 +19,7 @@ def PricingTier(
     name: str,
     price: str | int,
     period: str = "month",
+    currency_symbol: str = "$",
     features: list[str] | None = None,
     button_text: str = "Get Started",
     button_href: str = "#",
@@ -52,7 +53,7 @@ def PricingTier(
 
     # Build price display
     price_display = Div(
-        Span("$", cls="fs-4"),
+        Span(currency_symbol, cls="fs-4") if currency_symbol else "",
         Span(str(price), cls="display-4 fw-bold"),
         Span(f"/{period}", cls="text-muted"),
         cls="mb-4",
@@ -156,14 +157,21 @@ def PricingGroup(
     )
 
     # Build tier grid
-    col_size = 12 // len(tiers) if tiers else 12
+    tier_count = len(tiers)
     cols = []
     for tier in tiers:
         current_col_attrs = dict(col_attrs)
         cols.append(
             Col(
                 tier,
-                md=col_size,
+                span=12,
+                md=6 if tier_count > 1 else 12,
+                lg=4 if tier_count >= 3 else (6 if tier_count == 2 else 12),
+                xl=(
+                    3
+                    if tier_count >= 4
+                    else (4 if tier_count == 3 else (6 if tier_count == 2 else 12))
+                ),
                 cls=merge_classes("mb-4", col_cls, current_col_attrs.pop("cls", "")),
                 **current_col_attrs,
             )

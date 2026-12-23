@@ -44,14 +44,15 @@ def FilePreview(
 ) -> Div:
     """Generic file preview shell with safe fallback behavior.
 
-    Supports images, PDFs, and text/code files out of the box.
-    For unsupported types, renders a safe fallback message.
+    Renders images and PDFs. ``text`` and ``code`` kinds currently show a
+    placeholder rather than loading file contents. Unknown kinds show a safe
+    fallback message.
 
     Args:
         src: File URL or path.
         kind: Explicit file kind: ``"image"``, ``"pdf"``, ``"text"``,
-            ``"code"``, or ``"unknown"``. When ``None``, inferred from
-            the file extension.
+            ``"code"``, or ``"unknown"``. Text and code currently render a
+            placeholder. When ``None``, kind is inferred from the extension.
         title: Optional title shown above the preview.
         height: Optional preview height (px or CSS string).
         width: Optional preview width (px or CSS string).

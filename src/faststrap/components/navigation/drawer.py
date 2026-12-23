@@ -104,8 +104,11 @@ def Drawer(
     attrs: dict[str, Any] = {
         "cls": all_classes,
         "tabindex": "-1",
-        "aria_labelledby": f"{drawer_id}Label",
     }
+    if title:
+        attrs["aria_labelledby"] = f"{drawer_id}Label"
+    else:
+        attrs["aria_label"] = kwargs.pop("aria_label", "Navigation panel")
 
     # Configure backdrop and scroll
     if not c_backdrop:

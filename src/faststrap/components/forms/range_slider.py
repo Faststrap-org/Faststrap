@@ -60,8 +60,7 @@ def RangeSlider(
             "step": str(c_step),
             "cls": "form-range",
         }
-        if input_value is not None:
-            attrs["value"] = str(input_value)
+        attrs["value"] = str(c_min_value if input_value is None else input_value)
         attrs.update(convert_attrs(kwargs))
         return FTInput(**attrs)
 
@@ -71,8 +70,16 @@ def RangeSlider(
     if c_dual:
         min_field = min_name or f"{name}_min"
         max_field = max_name or f"{name}_max"
-        inputs.append(_build_input(min_field, min_selected, f"{slider_id}-min"))
-        inputs.append(_build_input(max_field, max_selected, f"{slider_id}-max"))
+        min_id, max_id = f"{slider_id}-min", f"{slider_id}-max"
+        inputs.append(_build_input(min_field, min_selected, min_id))
+        inputs.append(
+            _build_input(
+                max_field, max_selected if max_selected is not None else c_max_value, max_id
+            )
+        )
+        if label:
+            inputs[0].attrs["aria-label"] = f"Minimum {label}"
+            inputs[1].attrs["aria-label"] = f"Maximum {label}"
         if c_show_value:
             display = (
                 f"{min_selected if min_selected is not None else c_min_value}"
@@ -97,6 +104,8 @@ def RangeSlider(
 
     if help_text:
         help_id = f"{slider_id}-help"
+        for input_element in inputs:
+            input_element.attrs["aria-describedby"] = help_id
         nodes.append(Small(help_text, cls="form-text text-muted", id=help_id))
 
     return Div(*nodes, cls="mb-3 faststrap-range-slider")

@@ -3,6 +3,7 @@
 Wraps input + label + help text + validation feedback in one component.
 """
 
+import re
 from typing import Any
 
 from fasthtml.common import Div, Label, Small
@@ -10,6 +11,7 @@ from fasthtml.common import Div, Label, Small
 from ...core.base import merge_classes
 from ...core.registry import register
 from ...utils.attrs import convert_attrs
+from ._controls import add_description, clone_with_control
 
 
 @register(category="forms")
@@ -79,6 +81,24 @@ def FormGroup(
         Validation classes (is-invalid, is-valid) are automatically added
         to the input element based on is_invalid/is_valid flags.
     """
+    input_element, control = clone_with_control(input_element)
+    control_id = None
+    if control is not None:
+        control_id = control.attrs.get("id") or control.attrs.get("name")
+        if control_id:
+            control.attrs.setdefault("id", control_id)
+    safe_id = re.sub(r"[^A-Za-z0-9_-]+", "-", str(control_id or "field")).strip("-")
+    help_id = f"{safe_id}-help" if help_text else None
+    feedback_id = (
+        f"{safe_id}-feedback" if (is_invalid and error) or (is_valid and success) else None
+    )
+
+    described = [value for value in (help_id, feedback_id) if value]
+    for description_id in described:
+        add_description(control, description_id)
+    if control is not None and is_invalid:
+        control.attrs["aria-invalid"] = "true"
+
     # Build label
     label_element = None
     if label:
@@ -91,28 +111,29 @@ def FormGroup(
         label_element = Label(
             label_text,
             cls="form-label",
+            **({"for": control_id} if control_id else {}),
         )
 
     # Add validation classes to input
-    if hasattr(input_element, "attrs"):
-        input_cls = input_element.attrs.get("cls", "")
+    if control is not None:
+        input_cls = control.attrs.get("cls", "")
         if is_invalid:
             input_cls = merge_classes(input_cls, "is-invalid")
         elif is_valid:
             input_cls = merge_classes(input_cls, "is-valid")
-        input_element.attrs["cls"] = input_cls
+        control.attrs["cls"] = input_cls
 
     # Build help text
     help_element = None
     if help_text and not (is_invalid or is_valid):
-        help_element = Small(help_text, cls="form-text text-muted")
+        help_element = Small(help_text, cls="form-text text-muted", id=help_id)
 
     # Build validation feedback
     feedback_element = None
     if is_invalid and error:
-        feedback_element = Div(error, cls="invalid-feedback d-block")
+        feedback_element = Div(error, cls="invalid-feedback d-block", id=feedback_id)
     elif is_valid and success:
-        feedback_element = Div(success, cls="valid-feedback d-block")
+        feedback_element = Div(success, cls="valid-feedback d-block", id=feedback_id)
 
     # Build container
     base_classes = ["mb-3"]

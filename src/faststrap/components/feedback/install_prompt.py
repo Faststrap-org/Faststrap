@@ -3,65 +3,16 @@
 from __future__ import annotations
 
 from typing import Any
+from uuid import uuid4
 
-from fasthtml.common import Button, Div, P, Script, Small, Strong
+from fasthtml.common import Button, Div, P, Small, Strong
 
 from ...core.registry import register
 from ...utils.icons import Icon
 from ..feedback.toast import Toast, ToastContainer
 
-# JS Template for Install Prompt
-_INSTALL_SCRIPT_TEMPLATE = """
-document.addEventListener('DOMContentLoaded', () => {{
-    // Check if already installed (standalone mode)
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
-                         window.navigator.standalone === true;
 
-    if (isStandalone) return;
-
-    // Detect Platform
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
-    // Logic
-    setTimeout(() => {{
-        const toastEl = document.getElementById('{toast_id}');
-        if (!toastEl) return;
-
-        const toast = new bootstrap.Toast(toastEl);
-
-        if (isIOS) {{
-            // Show iOS instructions
-            toastEl.querySelector('.ios-instruction').classList.remove('d-none');
-            toast.show();
-        }} else {{
-            // Listen for 'beforeinstallprompt' stash the event
-            window.addEventListener('beforeinstallprompt', (e) => {{
-                e.preventDefault();
-                window.deferredPrompt = e;
-
-                // Show Install Button
-                const btn = toastEl.querySelector('.android-instruction');
-                btn.classList.remove('d-none');
-
-                btn.addEventListener('click', () => {{
-                    window.deferredPrompt.prompt();
-                    window.deferredPrompt.userChoice.then((choiceResult) => {{
-                        window.deferredPrompt = null;
-                        if (choiceResult.outcome === 'accepted') {{
-                            toast.hide();
-                        }}
-                    }});
-                }});
-
-                toast.show();
-            }});
-        }}
-    }}, {delay});
-}});
-"""
-
-
-@register(category="feedback", requires_js=True)
+@register(category="feedback", requires_js=True, requires_faststrap_runtime=True)
 def InstallPrompt(
     title: str = "Install App",
     description: str = "Add this app to your home screen for the best experience.",
@@ -80,7 +31,7 @@ def InstallPrompt(
     """
 
     # Create the Toast content structure
-    toast_id = "pwa-install-toast"
+    toast_id = f"pwa-install-toast-{uuid4().hex}"
 
     # We use a custom ToastContainer logic here because we want it fixed
     # But we can leverage the existing Toast component structure
@@ -99,7 +50,6 @@ def InstallPrompt(
             Button(
                 android_text,
                 cls="btn btn-sm btn-primary w-100 mt-2 d-none android-instruction",
-                id="pwa-install-btn",
             ),
         ),
         title=Div(Strong(title), cls="me-auto"),
@@ -114,8 +64,9 @@ def InstallPrompt(
         id="faststrap-pwa-prompt",
     )
 
-    # Client-side Logic (extracted for cleaner formatting)
-    js_logic = _INSTALL_SCRIPT_TEMPLATE.format(toast_id=toast_id, delay=delay)
-    script = Script(js_logic)
-
-    return Div(container, script)
+    return Div(
+        container,
+        data_fs_install_prompt="true",
+        data_fs_install_toast_id=toast_id,
+        data_fs_install_delay=max(0, int(delay)),
+    )

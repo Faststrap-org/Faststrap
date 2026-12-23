@@ -89,9 +89,29 @@ def ListGroup(
     attrs: dict[str, Any] = {"cls": all_classes}
     attrs.update(convert_attrs(kwargs))
 
-    # Use Div for numbered lists (they use ol styling via CSS)
-    if numbered:
-        return Div(*children, **attrs)
+    child_tags = {getattr(child, "tag", None) for child in children}
+    needs_div = numbered or bool(child_tags & {"a", "button"})
+    if needs_div:
+        normalized_children: list[Any] = []
+        for child in children:
+            tag = getattr(child, "tag", None)
+            if tag == "li":
+                child_attrs = dict(getattr(child, "attrs", {}) or {})
+                child_cls = child_attrs.pop("class", child_attrs.pop("cls", ""))
+                child_attrs.setdefault("role", "listitem")
+                normalized_children.append(Div(*child.children, cls=child_cls, **child_attrs))
+            else:
+                if tag in {"a", "button"}:
+                    child_attrs = dict(getattr(child, "attrs", {}) or {})
+                    child_attrs.pop("role", None)
+                    child_cls = child_attrs.pop("class", child_attrs.pop("cls", ""))
+                    constructor = A if tag == "a" else Button
+                    child = constructor(*child.children, cls=child_cls, **child_attrs)
+                normalized_children.append(
+                    Div(child, cls="list-group-item-wrapper", role="listitem")
+                )
+        attrs.setdefault("role", "list")
+        return Div(*normalized_children, **attrs)
 
     return Ul(*children, **attrs)
 
@@ -160,6 +180,7 @@ def ListGroupItem(
 
     # Build attributes
     attrs: dict[str, Any] = {"cls": all_classes}
+    attrs["role"] = "listitem"
 
     if active:
         attrs["aria-current"] = "true"
@@ -187,6 +208,12 @@ def ListGroupItem(
             attrs["tabindex"] = "-1"
             attrs["aria-disabled"] = "true"
         return A(*content, href=href, **attrs)
+
+    if action:
+        attrs["type"] = "button"
+        if disabled:
+            attrs["disabled"] = True
+        return Button(*content, **attrs)
 
     return Li(*content, **attrs)
 

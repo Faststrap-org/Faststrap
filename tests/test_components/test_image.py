@@ -67,8 +67,15 @@ def test_image_dimensions():
     """Test width and height."""
     img = Image(src="test.jpg", width="300px", height="200px")
     html = to_xml(img)
-    assert 'width="300px"' in html
-    assert 'height="200px"' in html
+    assert "width: 300px" in html
+    assert "height: 200px" in html
+
+
+def test_image_preserves_decorative_empty_alt_and_numeric_dimensions():
+    html = to_xml(Image(src="decorative.png", alt="", width=320, height=180))
+    assert 'alt=""' in html
+    assert 'width="320"' in html
+    assert 'height="180"' in html
 
 
 def test_image_lazy_loading():

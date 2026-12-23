@@ -62,8 +62,13 @@ def PageMeta(
     pwa_background_color: str = "#ffffff",
     favicon_url: str | None = None,
     extra_meta: dict[str, Any] | None = None,
+    og_type: Literal["website", "article", "product"] | None = None,
 ) -> tuple[Any, ...]:
-    """Compose page metadata with deduplication guarantees."""
+    """Compose page metadata with deduplication guarantees.
+
+    ``type`` remains the PageMeta compatibility name; ``og_type`` is an
+    explicit alias matching :func:`SEO` and takes precedence when supplied.
+    """
     elements: list[Any] = []
 
     if title is not None:
@@ -76,7 +81,7 @@ def PageMeta(
             image=image,
             url=url,
             canonical=canonical,
-            og_type=type,
+            og_type=og_type or type,
             robots=robots,
             twitter_site=twitter_site,
             twitter_creator=twitter_creator,

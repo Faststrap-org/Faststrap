@@ -15,7 +15,7 @@ from ...utils.attrs import convert_attrs
 from ...utils.icons import Icon
 
 
-@register(category="display")
+@register(category="display", requires_faststrap_runtime=True)
 @stable
 def Tag(
     children: str | tuple,

@@ -15,7 +15,7 @@ from ...utils.attrs import convert_attrs
 from ...utils.icons import Icon
 
 
-@register(category="forms")
+@register(category="forms", requires_faststrap_runtime=True)
 @beta
 def CopyButton(
     text: str | None = None,

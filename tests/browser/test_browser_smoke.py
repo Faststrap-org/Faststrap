@@ -18,8 +18,10 @@ playwright_sync = pytest.importorskip("playwright.sync_api")
 
 VIEWPORTS = {
     "phone": (375, 800),
+    "small-tablet": (576, 900),
     "tablet": (768, 1024),
-    "desktop": (1280, 800),
+    "laptop": (1024, 900),
+    "desktop": (1440, 900),
 }
 
 JS_LAYOUT_AUDIT = """() => {
@@ -43,7 +45,7 @@ def _free_port() -> int:
 
 @pytest.mark.browser
 def test_mobile_and_htmx4_smoke_in_browser(tmp_path: Path) -> None:
-    """Render v0.10.2 mobile + HTMX4 components across viewports and light/dark modes."""
+    """Check representative components at the audit widths in both Bootstrap themes."""
     app_file = tmp_path / "smoke_app.py"
     app_file.write_text(
         """
@@ -52,6 +54,9 @@ from faststrap import (
     Chip,
     ChipGroup,
     DataTable,
+    BottomNav,
+    BottomNavItem,
+    FloatingActionButton,
     MobileAppShell,
     MobileToolbar,
     SegmentedControl,
@@ -77,8 +82,14 @@ def home():
             ),
             Snackbar("Ready", variant="info", placement="inline"),
             StickyActionBar(Button("Save", variant="primary")),
+            FloatingActionButton(icon="plus", label="Create record"),
         ),
         mobile_toolbar=MobileToolbar("Smoke", variant="light", sticky=True),
+        bottom_nav=BottomNav(
+            BottomNavItem("Home", href="/", icon="house", active=True),
+            BottomNavItem("Search", href="/search", icon="search"),
+            label="Primary navigation",
+        ),
     )
 """,
         encoding="utf-8",
@@ -110,16 +121,29 @@ def home():
         with playwright_sync.sync_playwright() as p:
             browser = p.chromium.launch()
             for name, (width, height) in VIEWPORTS.items():
-                ctx = browser.new_context(viewport={"width": width, "height": height})
-                page = ctx.new_page()
-                errors: list[str] = []
-                page.on("pageerror", lambda err, errors=errors: errors.append(str(err)))
-                page.goto(base_url + "/", wait_until="load", timeout=15000)
-                audit = page.evaluate(JS_LAYOUT_AUDIT)
-                assert not audit["overflow"], f"{name}: overflow {audit['scrollW']} > {audit['vw']}"
-                assert not audit["dupIds"], f"{name}: duplicate IDs {audit['dupIds']}"
-                assert not errors, f"{name}: page errors {errors}"
-                ctx.close()
+                for theme in ("light", "dark"):
+                    ctx = browser.new_context(viewport={"width": width, "height": height})
+                    page = ctx.new_page()
+                    errors: list[str] = []
+                    page.on("pageerror", lambda err, errors=errors: errors.append(str(err)))
+                    page.goto(base_url + "/", wait_until="load", timeout=15000)
+                    page.locator("html").evaluate(
+                        "(element, theme) => element.setAttribute('data-bs-theme', theme)", theme
+                    )
+                    audit = page.evaluate(JS_LAYOUT_AUDIT)
+                    assert not audit[
+                        "overflow"
+                    ], f"{name}/{theme}: overflow {audit['scrollW']} > {audit['vw']}"
+                    assert not audit["dupIds"], f"{name}/{theme}: duplicate IDs {audit['dupIds']}"
+                    fab_z = page.locator(".faststrap-floating-action-button").evaluate(
+                        "element => Number.parseInt(getComputedStyle(element).zIndex, 10)"
+                    )
+                    nav_z = page.locator(".fixed-bottom").evaluate(
+                        "element => Number.parseInt(getComputedStyle(element).zIndex, 10)"
+                    )
+                    assert fab_z > nav_z, f"{name}/{theme}: FAB z-index {fab_z} <= nav {nav_z}"
+                    assert not errors, f"{name}/{theme}: page errors {errors}"
+                    ctx.close()
             browser.close()
     finally:
         proc.terminate()

@@ -57,8 +57,9 @@ def LiveRegion(
         "aria_live": politeness,
         "aria_atomic": "true" if atomic else "false",
         "aria_relevant": relevant,
-        "role": "status" if politeness == "polite" else "alert",
     }
+    if politeness != "off":
+        attrs["role"] = "status" if politeness == "polite" else "alert"
     attrs.update(convert_attrs(kwargs))
     return Div(*children, **attrs)
 

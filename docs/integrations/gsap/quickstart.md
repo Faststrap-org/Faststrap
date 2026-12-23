@@ -59,7 +59,7 @@ Do not keep both setup calls in the same app. For a page using more than one plu
 - Without GSAP or a required plugin, the runtime logs a warning and leaves the element visible without running that animation.
 - With reduced motion enabled, the runtime skips animation and reveals the content. Text helpers configured with final text reveal that text immediately.
 - `Gsap.attrs()` accepts JSON-compatible values in `vars`, `to_vars`, `keyframes`, and `stagger`. Do not pass Python callables; functions do not serialize into HTML.
-- The tween helpers and their options are currently experimental. Review the [API reference](api-reference.md) and active v0.11.0 plan before treating a signature as stable.
+- The tween helpers and their options are currently experimental. Review the [API reference](api-reference.md) and the current stability labels before treating a signature as stable.
 
 ## Common setup problems
 

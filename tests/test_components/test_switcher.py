@@ -50,6 +50,7 @@ def test_switcher_grid_mode_with_ratio() -> None:
     component = Switcher(Div("A"), Div("B"), ratio="1fr 2fr")
     html = to_xml(component)
     assert "faststrap-switcher-grid" in html
+    assert "display: grid" in html
     assert "grid-template-columns: 1fr 2fr" in html
 
 
@@ -61,7 +62,7 @@ def test_switcher_grid_mode_min_item_width() -> None:
         Div("A"), ratio="repeat(auto-fit, minmax(200px, 1fr))", min_item_width="200px"
     )
     html = to_xml(component)
-    assert "grid-auto-columns: 200px" in html
+    assert "minmax(min(100%, 200px), 1fr)" in html
 
 
 def test_switcher_merges_custom_classes() -> None:
@@ -90,3 +91,13 @@ def test_switcher_custom_gap_string() -> None:
     component = Switcher(Div("A"), Div("B"), ratio="1fr 1fr", gap="my-gap")
     html = to_xml(component)
     assert "my-gap" in html
+
+
+def test_switcher_rejects_invalid_breakpoint_and_gap() -> None:
+    import pytest
+    from fasthtml.common import Div
+
+    with pytest.raises(ValueError, match="breakpoint"):
+        Switcher(Div("A"), breakpoint="invalid")
+    with pytest.raises(ValueError, match="gap"):
+        Switcher(Div("A"), gap=8)

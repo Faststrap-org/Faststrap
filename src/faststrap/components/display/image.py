@@ -113,21 +113,40 @@ def Image(
         "cls": all_classes,
     }
 
-    # Alt text (important for accessibility)
-    if alt:
+    # Preserve explicit empty alt for decorative images; omitted alt is distinct.
+    if alt is not None:
         attrs["alt"] = alt
 
-    # Dimensions
-    if width:
-        attrs["width"] = width if isinstance(width, str) else f"{width}px"
-    if height:
-        attrs["height"] = height if isinstance(height, str) else f"{height}px"
+    # HTML width/height attributes are numeric intrinsic dimensions. CSS sizes
+    # such as percentages belong in style instead.
+    dimension_styles: dict[str, str] = {}
+    for name, value in (("width", width), ("height", height)):
+        if value is None:
+            continue
+        if isinstance(value, int) and value > 0:
+            attrs[name] = value
+        elif isinstance(value, str) and value.strip().isdigit() and int(value.strip()) > 0:
+            attrs[name] = int(value.strip())
+        elif isinstance(value, str):
+            dimension_styles[name] = value
+        else:
+            raise ValueError(f"{name} must be a positive integer or CSS size string")
 
     # Lazy loading
     if c_loading:
         attrs["loading"] = c_loading
 
     # Convert remaining kwargs
+    user_style = kwargs.pop("style", None)
+    if isinstance(user_style, dict):
+        dimension_styles.update({str(k): str(v) for k, v in user_style.items()})
+    elif user_style:
+        dimension_styles = {**dimension_styles, "__raw__": str(user_style)}
+    if dimension_styles:
+        raw = dimension_styles.pop("__raw__", "")
+        attrs["style"] = "; ".join(
+            part for part in [*(f"{k}: {v}" for k, v in dimension_styles.items()), raw] if part
+        )
     attrs.update(convert_attrs(kwargs))
 
     return Img(**attrs)

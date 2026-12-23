@@ -11,6 +11,7 @@ from ...core.registry import register
 from ...core.theme import UNSET, resolve_defaults
 from ...utils.attrs import convert_attrs
 from ..feedback.alert import Alert
+from ._controls import clone_with_control
 from .formgroup import FormGroup
 
 
@@ -95,16 +96,17 @@ def LiveValidationField(
     The validation endpoint should return a replacement `FormGroup` or another
     fragment compatible with the configured `hx_target`/`hx_swap`.
     """
-    if hasattr(input_element, "attrs"):
+    input_element, control = clone_with_control(input_element)
+    if control is not None:
         if method == "get":
-            input_element.attrs["hx-get"] = validate_url
+            control.attrs["hx-get"] = validate_url
         else:
-            input_element.attrs["hx-post"] = validate_url
-        input_element.attrs["hx-trigger"] = trigger
-        input_element.attrs["hx-target"] = target
-        input_element.attrs["hx-swap"] = swap
+            control.attrs["hx-post"] = validate_url
+        control.attrs["hx-trigger"] = trigger
+        control.attrs["hx-target"] = target
+        control.attrs["hx-swap"] = swap
         if indicator:
-            input_element.attrs["hx-indicator"] = indicator
+            control.attrs["hx-indicator"] = indicator
 
     return FormGroup(
         input_element,

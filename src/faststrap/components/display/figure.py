@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any
 
 from fasthtml.common import Figcaption, Img
@@ -93,6 +94,7 @@ def Figure(
         else:
             style = kwargs.get("style", {})
             if isinstance(style, dict):
+                style = deepcopy(style)
                 style["width"] = size
                 kwargs["style"] = style
             elif isinstance(style, str):

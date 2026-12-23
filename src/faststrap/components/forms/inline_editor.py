@@ -17,7 +17,7 @@ from .button import Button
 InlineEditorMethod = Literal["get", "post", "put", "patch"]
 
 
-@register(category="forms")
+@register(category="forms", requires_faststrap_runtime=True)
 @stable
 def InlineEditor(
     name: str,
@@ -95,8 +95,25 @@ def InlineEditor(
 
     actions = Div(
         Button(save_label, type="submit", variant="primary", size="sm"),
-        Button(cancel_label, type="button", variant="secondary", outline=True, size="sm"),
+        Button(
+            cancel_label,
+            type="button",
+            variant="secondary",
+            outline=True,
+            size="sm",
+            data_fs_inline_cancel="true",
+        ),
         cls=merge_classes("d-inline-flex gap-2", actions_cls),
     )
 
-    return Div(FTForm(FTInput(**input_attrs), actions, **convert_attrs(form_attrs)), **attrs)
+    attrs["data_fs_inline_editor_editing"] = "true"
+    display_element = Span(
+        display if display is not None else value,
+        cls="faststrap-inline-editor-value d-none",
+        data_fs_inline_display="true",
+    )
+    return Div(
+        display_element,
+        FTForm(FTInput(**input_attrs), actions, **convert_attrs(form_attrs)),
+        **attrs,
+    )

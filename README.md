@@ -98,7 +98,7 @@ See [Static Files Guide](docs/STATIC_FILES.md) for more details.
 
 ### 🎨 Interactive Component Preview Studio (100% Offline)
 
-Explore, test props, and preview all 73 FastStrap components interactively on your local machine with zero network latency — no cloud server costs, no cold starts, no internet required:
+Explore, test props, and preview 73 selected Faststrap components interactively on your local machine with zero network latency — no cloud server costs, no cold starts, no internet required:
 
 ```bash
 pip install faststrap-preview-studio
@@ -593,10 +593,10 @@ Comprehensive examples organized by learning path:
 
 ## Current Release Snapshot
 
-The latest tagged release is **v0.10.3**. The current source tree includes any follow-up work recorded under `[Unreleased]` in `CHANGELOG.md`; the v0.11.0 Motion work remains an unreleased candidate until tagged and published.
+The latest tagged release is **v0.11.1**. See `CHANGELOG.md` for the release contents and `docs/guides/upgrading.md` for compatibility notes.
 
 - **203 registered UI components** in the current source tree across forms, display, feedback, navigation, layout, and patterns.
-- **275 names in `faststrap.__all__`**, plus HTMX presets, SEO/PWA helpers, and optional integrations.
+- **281 names in `faststrap.__all__`**, including components and public helpers.
 - **Optional integrations** for Chart.js, GSAP, and Markdown (`pip install faststrap[markdown]` required for the `Markdown` display component).
 - **Discovery APIs** including `list_components()`, `find_components()`, `get_components_by_pattern()`, and `list_component_metadata()`.
 - **Documentation structure** with component index, architecture guide, upgrade guide, performance guide, and custom component guide.

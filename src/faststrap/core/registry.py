@@ -22,13 +22,20 @@ def register(
     category: str | None = None,
     bootstrap_version: str = "5.3.3",
     requires_js: bool = False,
+    *,
+    requires_faststrap_runtime: bool = False,
+    optional_dependencies: tuple[str, ...] = (),
 ) -> Callable[[F], F]:
     """Decorator to register component metadata.
     Args:
         name: Component name (defaults to function name)
         category: Component category (layout, display, etc.)
         bootstrap_version: Min Bootstrap version required
-        requires_js: Whether component needs Bootstrap JS
+        requires_js: Backward-compatible alias for requiring Bootstrap JavaScript.
+        requires_faststrap_runtime: Whether the component needs Faststrap's
+            JavaScript runtime in addition to vendor scripts.
+        optional_dependencies: Optional Python extras or external browser
+            libraries required for enhanced behavior, such as ``"markdown"``.
     Examples:
         >>> @register(category="feedback", requires_js=True)
         >>> def Modal(...): ...
@@ -36,12 +43,23 @@ def register(
 
     def decorator(func: F) -> F:
         component_name = name or func.__name__
+        existing = _component_registry.get(component_name)
+        if existing is not None and existing.get("func") is not func:
+            warnings.warn(
+                f"Replacing registered Faststrap component {component_name!r} "
+                f"from {existing.get('module')} with {func.__module__}.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
 
         _component_registry[component_name] = {
             "func": func,
             "category": category,
             "bootstrap_version": bootstrap_version,
             "requires_js": requires_js,
+            "requires_bootstrap_js": requires_js,
+            "requires_faststrap_runtime": requires_faststrap_runtime,
+            "optional_dependencies": tuple(optional_dependencies),
             "module": func.__module__,
             "doc": func.__doc__,
         }
@@ -101,7 +119,14 @@ def list_component_metadata(category: str | None = None) -> list[dict[str, Any]]
     for name, meta in _component_registry.items():
         if category is not None and meta.get("category") != category:
             continue
-        records.append({"name": name, **meta})
+        func = meta.get("func")
+        records.append(
+            {
+                "name": name,
+                **meta,
+                "stability": getattr(func, "__faststrap_stability__", "unmarked"),
+            }
+        )
     return records
 
 

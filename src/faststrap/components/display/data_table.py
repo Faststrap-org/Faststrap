@@ -8,6 +8,7 @@ import json
 import math
 from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Any, Literal, cast
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -50,7 +51,12 @@ class DataTableState:
     search: str | None = None
     page: int = 1
     per_page: int = 25
-    filters: dict[str, str] = field(default_factory=dict)
+    filters: Mapping[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        # Freeze a defensive copy so callers cannot mutate state through the
+        # mapping retained by this frozen dataclass.
+        object.__setattr__(self, "filters", MappingProxyType(dict(self.filters)))
 
     @classmethod
     def from_params(
@@ -132,7 +138,7 @@ class DataTableState:
             direction=self.direction,
             search=self.search,
             search_param=search_param,
-            filters=self.filters or None,
+            filters=dict(self.filters) or None,
             page=self.page,
             per_page=self.per_page,
         )
@@ -343,7 +349,7 @@ def _link_attrs(
     return attrs
 
 
-@register(category="display")
+@register(category="display", optional_dependencies=("sqlalchemy",))
 @beta
 def DataTable(
     data: Any,
@@ -392,6 +398,7 @@ def DataTable(
     mobile_card_attrs: dict[str, Any] | None = None,
     mobile_card_renderer: Callable[[dict[str, Any]], Any] | None = None,
     mobile_field_renderers: dict[str, Callable[[Any, dict[str, Any]], Any]] | None = None,
+    server_side: bool = False,
     **kwargs: Any,
 ) -> Div:
     """DataTable with optional sorting, search, and pagination.
@@ -515,7 +522,7 @@ def DataTable(
     else:
         sortable_columns = []
 
-    if search:
+    if search and not server_side:
         filtered_records: list[dict[str, Any]] = []
         filtered_index_values: list[str] | None = [] if index_values is not None else None
         for idx, row in enumerate(records):
@@ -535,7 +542,7 @@ def DataTable(
 
     if sort not in sortable_columns:
         sort = None
-    elif endpoint is None:
+    elif endpoint is None and not server_side:
         active_sort = cast(str, sort)
         indexed_records = list(enumerate(records))
         indexed_records.sort(
@@ -549,7 +556,7 @@ def DataTable(
     full_count = len(records)
     total_count = total_rows if total_rows is not None else full_count
 
-    if c_pagination and endpoint is None and base_url is None:
+    if c_pagination and endpoint is None and base_url is None and not server_side:
         total_pages = math.ceil(total_count / c_per_page) if total_count else 1
         start = (page - 1) * c_per_page
         records = records[start : start + c_per_page]
@@ -842,8 +849,16 @@ def DataTable(
         "id": wrapper_id,
         "cls": merge_classes("faststrap-data-table", kwargs.pop("cls", "")),
     }
-    if poll_interval and (endpoint or base_url):
-        wrapper_attrs["hx_get"] = endpoint or base_url
+    poll_url = endpoint or base_url
+    if poll_interval and poll_url:
+        poll_params: dict[str, Any] = dict(filters or {})
+        if search:
+            poll_params[search_param] = search
+        if sort:
+            poll_params.update(sort=sort, direction=c_direction)
+        if c_pagination:
+            poll_params.update(page=page, per_page=c_per_page)
+        wrapper_attrs["hx_get"] = _build_url(poll_url, poll_params)
         wrapper_attrs["hx_trigger"] = f"every {poll_interval}s"
         wrapper_attrs["hx_target"] = f"#{wrapper_id}"
         wrapper_attrs["hx_swap"] = effective_hx_swap
@@ -908,29 +923,27 @@ def datatable_from_query(
     # Legacy/SQLAlchemy 1.x Query duck-type path (also works cleanly with mock queries)
     if session is None and all(hasattr(query, attr) for attr in ("count", "offset", "limit")):
         working = query
-        if active_search and search_columns and hasattr(working, "filter"):
-            try:
-                sa = importlib.import_module("sqlalchemy")
-                clauses = []
-                for col_name in search_columns:
-                    col_attr = getattr(working.column_descriptions[0]["entity"], col_name, None)
-                    if col_attr is not None:
-                        clauses.append(sa.cast(col_attr, sa.String).ilike(f"%{active_search}%"))
-                if clauses:
-                    working = working.filter(sa.or_(*clauses))
-            except Exception:
-                pass
+        if active_search and search_columns:
+            sa = importlib.import_module("sqlalchemy")
+            entity = working.column_descriptions[0].get("entity")
+            if entity is None:
+                raise ValueError("search_columns requires an entity-backed SQLAlchemy Query")
+            clauses = [getattr(entity, col_name, None) for col_name in search_columns]
+            missing = [
+                name for name, clause in zip(search_columns, clauses, strict=True) if clause is None
+            ]
+            if missing:
+                raise ValueError(f"Unknown search column(s): {', '.join(missing)}")
+            working = working.filter(
+                sa.or_(*(sa.cast(col, sa.String).ilike(f"%{active_search}%") for col in clauses))
+            )
         total_rows = int(working.count())
         if active_sort and hasattr(working, "order_by"):
-            try:
-                entity = working.column_descriptions[0]["entity"]
-                sort_col = getattr(entity, active_sort, None)
-                if sort_col is not None:
-                    working = working.order_by(
-                        sort_col.desc() if active_dir == "desc" else sort_col.asc()
-                    )
-            except Exception:
-                pass
+            entity = working.column_descriptions[0].get("entity")
+            sort_col = getattr(entity, active_sort, None) if entity is not None else None
+            if sort_col is None:
+                raise ValueError(f"Unknown sort column: {active_sort}")
+            working = working.order_by(sort_col.desc() if active_dir == "desc" else sort_col.asc())
         raw_rows = list(working.offset(offset).limit(active_per_page).all())
     else:
         try:
@@ -948,6 +961,9 @@ def datatable_from_query(
         stmt = query
         if active_search and search_columns:
             selected_cols = {col.key: col for col in getattr(stmt, "selected_columns", ())}
+            missing = [name for name in search_columns if name not in selected_cols]
+            if missing:
+                raise ValueError(f"Unknown or unselected search column(s): {', '.join(missing)}")
             search_clauses = [
                 sa.cast(selected_cols[col_name], sa.String).ilike(f"%{active_search}%")
                 for col_name in search_columns
@@ -961,17 +977,26 @@ def datatable_from_query(
 
         if active_sort:
             selected_cols = {col.key: col for col in getattr(stmt, "selected_columns", ())}
-            if active_sort in selected_cols:
-                order_expr = (
-                    selected_cols[active_sort].desc()
-                    if active_dir == "desc"
-                    else selected_cols[active_sort].asc()
-                )
-                stmt = stmt.order_by(order_expr)
+            if active_sort not in selected_cols:
+                raise ValueError(f"Unknown or unselected sort column: {active_sort}")
+            order_expr = (
+                selected_cols[active_sort].desc()
+                if active_dir == "desc"
+                else selected_cols[active_sort].asc()
+            )
+            stmt = stmt.order_by(order_expr)
 
         stmt = stmt.offset(offset).limit(active_per_page)
         result = session.execute(stmt)
-        raw_rows = list(result.scalars().all() if hasattr(result, "scalars") else result.all())
+        selected = list(getattr(stmt, "selected_columns", ()))
+        descriptions = list(getattr(stmt, "column_descriptions", ()))
+        is_single_entity = len(descriptions) == 1 and descriptions[0].get("entity") is not None
+        if is_single_entity:
+            raw_rows = list(result.scalars().all())
+        elif len(selected) > 1:
+            raw_rows = list(result.mappings().all())
+        else:
+            raw_rows = list(result.scalars().all() if hasattr(result, "scalars") else result.all())
 
     records = [_row_to_dict(row, columns=columns) for row in raw_rows]
     return DataTable(
@@ -984,7 +1009,8 @@ def datatable_from_query(
         sort=active_sort,
         direction=active_dir,
         search=active_search,
-        filters=active_filters,
+        filters=dict(active_filters or {}),
+        server_side=True,
         **datatable_kwargs,
     )
 

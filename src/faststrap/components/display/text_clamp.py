@@ -11,7 +11,7 @@ from ...core.registry import register
 from ...utils.attrs import convert_attrs
 
 
-@register(category="display")
+@register(category="display", requires_faststrap_runtime=True)
 def TextClamp(
     text: str,
     max_chars: int = 180,

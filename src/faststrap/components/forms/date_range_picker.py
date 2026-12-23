@@ -16,7 +16,7 @@ from .button import Button
 from .input import Input
 
 
-@register(category="forms")
+@register(category="forms", requires_faststrap_runtime=True)
 @stable
 def DateRangePicker(
     *,
@@ -103,13 +103,7 @@ def DateRangePicker(
         if c_auto:
             form_attrs["hx_trigger"] = "change delay:300ms"
 
-    controls: list[Any] = [inputs]
-    if c_apply_label:
-        controls.append(Button(c_apply_label, type="submit", variant="primary"))
-
-    form_attrs.update(convert_attrs(kwargs))
-    form = FTForm(*controls, **form_attrs)
-
+    controls: list[Any] = []
     preset_buttons: list[Any] = []
     if presets:
         for label, preset_start, preset_end in presets:
@@ -123,23 +117,17 @@ def DateRangePicker(
             }
             if c_auto:
                 button_attrs["data_fs_date_preset_submit"] = "true"
+            preset_buttons.append(Button(label, variant="secondary", outline=True, **button_attrs))
 
-            preset_buttons.append(
-                Button(
-                    label,
-                    variant="secondary",
-                    outline=True,
-                    **button_attrs,
-                )
-            )
-
-    presets_wrap = None
     if preset_buttons:
-        presets_wrap = Div(
-            *preset_buttons,
-            cls=merge_classes("d-flex flex-wrap gap-2 mb-3", presets_cls),
+        controls.append(
+            Div(*preset_buttons, cls=merge_classes("d-flex flex-wrap gap-2 mb-3", presets_cls))
         )
+    controls.append(inputs)
+    if c_apply_label:
+        controls.append(Button(c_apply_label, type="submit", variant="primary"))
 
-    if presets_wrap:
-        return Div(presets_wrap, form)
+    form_attrs.update(convert_attrs(kwargs))
+    form = FTForm(*controls, **form_attrs)
+
     return Div(form)

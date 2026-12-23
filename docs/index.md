@@ -123,7 +123,7 @@ def home():
 
 ## Features
 
-- **275 names in `faststrap.__all__`**: Components and public helpers across forms, display, navigation, and layouts.
+- **281 names in `faststrap.__all__`**: Components and public helpers across forms, display, navigation, and layouts.
 - **HTMX Presets**: ActiveSearch, InfiniteScroll, AutoRefresh, LazyLoad, LoadingButton, OptimisticAction, LocationAction, PollUntil, SSEStream, ConfirmPrompt, Debounce, SwapOnEvent.
 - **SEO Module**: SEO meta tags, Open Graph, Twitter Cards, and JSON-LD structured data.
 - **PWA Module**: one-call installable app setup (manifest, service worker, install flow).

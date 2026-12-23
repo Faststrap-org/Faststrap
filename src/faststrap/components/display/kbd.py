@@ -53,8 +53,8 @@ def Kbd(
         classes.append("bg-dark")
         classes.append("text-light")
     else:
-        classes.append("bg-light")
-        classes.append("text-dark")
+        classes.append("bg-body-tertiary")
+        classes.append("text-body")
         classes.append("border")
         classes.append("border-secondary-subtle")
 

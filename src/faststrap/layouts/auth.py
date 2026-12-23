@@ -114,10 +114,16 @@ def AuthLayout(
         header_elements.append(P(subtitle, cls="text-muted mb-4"))
 
     # Build form
+    form_attrs = {
+        key: kwargs.pop(key)
+        for key in list(kwargs)
+        if key.startswith("hx_") or key.startswith("data-hx-")
+    }
     form_element = Form(
         *form_fields,
         action=action,
         method=method,
+        **convert_attrs(form_attrs),
     )
 
     # Build footer

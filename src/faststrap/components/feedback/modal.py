@@ -160,9 +160,12 @@ def Modal(
     attrs: dict[str, Any] = {
         "cls": all_modal_classes,
         "tabindex": "-1",
-        "aria_labelledby": f"{modal_id}Label",
         "aria_hidden": "true",
     }
+    if title:
+        attrs["aria_labelledby"] = f"{modal_id}Label"
+    else:
+        attrs["aria_label"] = kwargs.pop("aria_label", "Dialog")
 
     # Static backdrop
     if c_static_backdrop:

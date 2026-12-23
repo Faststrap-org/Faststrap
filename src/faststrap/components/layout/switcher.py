@@ -49,27 +49,45 @@ def Switcher(
         FastHTML ``Div`` element with responsive grid/flex layout.
     """
     user_cls = kwargs.pop("cls", "")
+    if breakpoint not in _BREAKPOINT_MAP:
+        raise ValueError(f"breakpoint must be one of {', '.join(_BREAKPOINT_MAP)}")
+    if isinstance(gap, int) and not 0 <= gap <= 5:
+        raise ValueError("numeric gap must be between 0 and 5")
 
     classes = ["faststrap-switcher"]
     style_parts: list[str] = []
 
     if ratio:
         classes.append("faststrap-switcher-grid")
-        style_parts.append(f"grid-template-columns: {ratio}")
         if min_item_width:
-            style_parts.append(f"grid-auto-columns: {min_item_width}")
+            style_parts.append("display: grid")
+            style_parts.append(
+                f"grid-template-columns: repeat(auto-fit, minmax(min(100%, {min_item_width}), 1fr))"
+            )
+        else:
+            style_parts.extend(["display: grid", f"grid-template-columns: {ratio}"])
     else:
-        bp = _BREAKPOINT_MAP.get(breakpoint, "md")
+        bp = _BREAKPOINT_MAP[breakpoint]
         classes.append("d-flex")
         classes.append("flex-column")
         classes.append(f"flex-{bp}-row")
 
-    gap_cls = f"gap-{gap}" if isinstance(gap, int) else gap
-    classes.append(gap_cls)
+    if isinstance(gap, int):
+        classes.append(f"gap-{gap}")
+    elif gap:
+        if all(part.startswith(("gap-", "my-", "mx-", "g-")) for part in gap.split()):
+            classes.append(gap)
+        else:
+            style_parts.append(f"gap: {gap}")
 
     attrs: dict[str, Any] = {
         "cls": merge_classes(" ".join(classes), user_cls),
     }
+    user_style = kwargs.pop("style", None)
+    if isinstance(user_style, dict):
+        style_parts.extend(f"{key}: {value}" for key, value in user_style.items())
+    elif user_style:
+        style_parts.append(str(user_style).strip().rstrip(";"))
     if style_parts:
         attrs["style"] = "; ".join(style_parts)
     attrs.update(convert_attrs(kwargs))

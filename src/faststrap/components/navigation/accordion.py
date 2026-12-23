@@ -8,6 +8,7 @@ from typing import Any
 
 from fasthtml.common import H2, Button, Div
 
+from ...core._ids import uniquify_id
 from ...core.base import merge_classes
 from ...core.registry import register
 from ...utils.attrs import convert_attrs
@@ -85,7 +86,7 @@ def Accordion(
         Bootstrap docs: https://getbootstrap.com/docs/5.3/components/accordion/
     """
     # Generate deterministic ID when not explicitly provided.
-    acc_id = accordion_id or _stable_accordion_id(children, flush, always_open)
+    acc_id = accordion_id or uniquify_id(_stable_accordion_id(children, flush, always_open))
 
     # Build classes
     classes = ["accordion"]

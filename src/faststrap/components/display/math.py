@@ -19,7 +19,11 @@ def _normalize_delimiters(latex: str, display_mode: bool) -> str:
     return f"\\({latex}\\)"
 
 
-@register(category="display", requires_js=True)
+@register(
+    category="display",
+    requires_faststrap_runtime=True,
+    optional_dependencies=("katex",),
+)
 @beta
 def Math(
     latex: str,
@@ -80,7 +84,7 @@ def Math(
 
     if c_renderer != "katex":
         raise ValueError(
-            f"Unsupported math renderer: {c_renderer!r}. " "Currently only 'katex' is supported."
+            f"Unsupported math renderer: {c_renderer!r}. Currently only 'katex' is supported."
         )
 
     wrapped = _normalize_delimiters(latex, c_display_mode)

@@ -18,6 +18,8 @@ def test_modal_basic():
     assert "modal" in html
     assert "modal-body" in html
     assert 'id="testModal"' in html
+    assert 'aria-label="Dialog"' in html
+    assert "aria-labelledby" not in html
 
 
 def test_modal_auto_id_is_deterministic():

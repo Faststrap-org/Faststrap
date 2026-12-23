@@ -2,7 +2,7 @@
 
 `@experimental`
 
-Generic file preview shell with safe fallback behavior.
+Generic file preview shell with safe fallback behavior. Image and PDF kinds render browser previews. Text and code kinds currently render a placeholder message; the component does not fetch or display file contents.
 
 ---
 
@@ -23,7 +23,7 @@ FilePreview("/files/notes.md", title="Meeting Notes")
 - Automatic file type inference from extension
 - Image preview via `<img>`
 - PDF preview via `<iframe>`
-- Text/code preview with safe fallback message
+- Text/code kind placeholder (no file-content loading)
 - Custom fallback for unsupported types
 
 ---
@@ -59,7 +59,7 @@ FilePreview("/docs/manual.pdf", title="User Manual", height="600px")
 ### Code File
 
 ```python
-FilePreview("/src/main.py", title="Main Script")
+FilePreview("/src/main.py", title="Main Script")  # Shows a placeholder, not source text.
 ```
 
 ### Custom Fallback

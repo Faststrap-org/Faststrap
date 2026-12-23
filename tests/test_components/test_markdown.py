@@ -57,3 +57,24 @@ def test_markdown_missing_dependency_raises(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(markdown_module.importlib, "import_module", fake_import)
     with pytest.raises(ImportError, match="Install with `pip install faststrap\\[markdown\\]`"):
         render_markdown("# Missing")
+
+
+def test_markdown_preserves_explicit_empty_sanitizer_policies(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    received = {}
+
+    def fake_import(name: str):
+        if name == "markdown":
+            return SimpleNamespace(markdown=lambda *_args, **_kwargs: "<p>x</p>")
+        if name == "bleach":
+            return SimpleNamespace(clean=lambda html, **kwargs: received.update(kwargs) or html)
+        raise ImportError
+
+    monkeypatch.setattr(markdown_module.importlib, "import_module", fake_import)
+    render_markdown(
+        "x", extensions=[], allowed_tags=[], allowed_attributes={}, allowed_protocols=[]
+    )
+    assert received["tags"] == []
+    assert received["attributes"] == {}
+    assert received["protocols"] == []

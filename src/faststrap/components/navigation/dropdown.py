@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from uuid import uuid4
 
 from fasthtml.common import A, Button, Div, Li, Ul
 
@@ -86,7 +87,7 @@ def Dropdown(
 
     btn_class_str = " ".join(btn_classes)
 
-    toggle_id = kwargs.pop("id", "dropdownMenuButton")
+    toggle_id = kwargs.pop("id", f"dropdown-menu-{uuid4().hex}")
 
     # ---- Build buttons ---------------------------------------------------- #
     buttons: list[Any] = []
@@ -132,6 +133,15 @@ def Dropdown(
         # Check for hr element
         if hasattr(item, "name") and item.name == "hr":
             menu_items.append(Li(cls="dropdown-divider"))
+            continue
+
+        # DropdownDivider is already an <li>; avoid nesting it inside another
+        # list item. Also permit callers to pass an equivalent divider node.
+        if (
+            getattr(item, "name", None) == "li"
+            and "dropdown-divider" in str(getattr(item, "attrs", {}).get("cls", "")).split()
+        ):
+            menu_items.append(item)
             continue
 
         # String -> <a>
@@ -211,6 +221,6 @@ def DropdownItem(
 
 
 @register(category="navigation", requires_js=True)
-def DropdownDivider() -> Li:
+def DropdownDivider(**kwargs: Any) -> Li:
     """Divider helper."""
-    return Li(cls="dropdown-divider")
+    return Li(cls=merge_classes("dropdown-divider", kwargs.pop("cls", "")), **convert_attrs(kwargs))

@@ -10,13 +10,170 @@
  * Minified version available in faststrap-init.min.js.
  */
 document.addEventListener('DOMContentLoaded', () => {
+    const findAll = (scope, selector) => {
+        const found = [];
+        if (scope && scope.matches && scope.matches(selector)) found.push(scope);
+        if (scope && scope.querySelectorAll) found.push(...scope.querySelectorAll(selector));
+        return found;
+    };
+
+    const initSplitPanes = (scope) => {
+        findAll(scope, '.faststrap-split-pane').forEach(container => {
+            if (container.dataset.fsSplitInit === 'true') return;
+            const left = container.querySelector(':scope > .faststrap-split-pane-left');
+            const divider = container.querySelector(':scope > .faststrap-split-pane-divider');
+            const right = container.querySelector(':scope > .faststrap-split-pane-right');
+            if (!left || !divider || !right) return;
+            container.dataset.fsSplitInit = 'true';
+
+            const axis = () => getComputedStyle(container).flexDirection === 'column' ? 'y' : 'x';
+            const size = () => axis() === 'y' ? container.clientHeight : container.clientWidth;
+            const limit = (value, dimension) => {
+                const amount = parseFloat(value);
+                if (!Number.isFinite(amount)) return 0;
+                return value.trim().endsWith('%') ? amount : dimension ? (amount / dimension) * 100 : 0;
+            };
+            const initial = (container.dataset.fsSplitRatio || '30/70').split('/');
+            let ratio = parseFloat(initial[0]) || 30;
+            let collapsed = container.dataset.fsSplitCollapsed === 'true';
+            const leftContent = left.querySelector('.faststrap-split-pane-left-content');
+            const apply = (requested) => {
+                const dimension = size();
+                const min = limit(container.dataset.fsSplitMinLeft || '200px', dimension);
+                const max = limit(container.dataset.fsSplitMaxLeft || '50%', dimension) || 100;
+                ratio = Math.max(min, Math.min(max, requested));
+                const vertical = axis() === 'y';
+                const property = vertical ? 'height' : 'width';
+                const basis = `calc(${ratio}% - 0.375rem)`;
+                left.style.flex = collapsed ? '0 0 0px' : `0 0 ${basis}`;
+                right.style.flex = '1 1 0';
+                left.style[property] = collapsed ? '0px' : basis;
+                if (leftContent) leftContent.hidden = collapsed;
+                right.style[property] = `calc(${100 - ratio}% - 0.375rem)`;
+                divider.setAttribute('aria-orientation', vertical ? 'horizontal' : 'vertical');
+                divider.setAttribute('aria-valuenow', String(Math.round(ratio)));
+                divider.setAttribute('aria-valuemin', String(Math.ceil(min)));
+                divider.setAttribute('aria-valuemax', String(Math.floor(max)));
+            };
+            apply(ratio);
+
+            const toggle = container.querySelector('[data-fs-split-toggle="true"]');
+            if (toggle) {
+                toggle.addEventListener('click', () => {
+                    collapsed = !collapsed;
+                    toggle.setAttribute('aria-expanded', String(!collapsed));
+                    toggle.textContent = collapsed ? 'Expand pane' : 'Collapse pane';
+                    apply(ratio);
+                });
+            }
+
+            let dragStart = null;
+            const position = event => event.touches ? (axis() === 'y' ? event.touches[0].clientY : event.touches[0].clientX) : (axis() === 'y' ? event.clientY : event.clientX);
+            const onMove = event => {
+                if (dragStart === null) return;
+                if (event.cancelable) event.preventDefault();
+                apply(dragStart.ratio + ((position(event) - dragStart.position) / Math.max(1, size())) * 100);
+            };
+            const onEnd = () => {
+                dragStart = null;
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onEnd);
+                document.removeEventListener('touchmove', onMove);
+                document.removeEventListener('touchend', onEnd);
+            };
+            const onStart = event => {
+                dragStart = { position: position(event), ratio };
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onEnd, { once: true });
+                document.addEventListener('touchmove', onMove, { passive: false });
+                document.addEventListener('touchend', onEnd, { once: true });
+            };
+            divider.addEventListener('mousedown', onStart);
+            divider.addEventListener('touchstart', onStart, { passive: true });
+            divider.addEventListener('keydown', event => {
+                const vertical = axis() === 'y';
+                const decrease = vertical ? 'ArrowUp' : 'ArrowLeft';
+                const increase = vertical ? 'ArrowDown' : 'ArrowRight';
+                if (event.key === decrease || event.key === increase) {
+                    event.preventDefault();
+                    apply(ratio + (event.key === increase ? 5 : -5));
+                }
+            });
+            if (typeof ResizeObserver === 'function') {
+                const resizeObserver = new ResizeObserver(() => apply(ratio));
+                resizeObserver.observe(container);
+            }
+        });
+    };
+
+    const initInlineEditors = (scope) => {
+        findAll(scope, '.faststrap-inline-editor[data-fs-inline-editor-editing="true"]').forEach(editor => {
+            if (editor.dataset.fsInlineCancelInit === 'true') return;
+            editor.dataset.fsInlineCancelInit = 'true';
+            const form = editor.querySelector('form');
+            const display = editor.querySelector('[data-fs-inline-display="true"]');
+            const cancel = editor.querySelector('[data-fs-inline-cancel="true"]');
+            if (!form || !display || !cancel) return;
+            cancel.addEventListener('click', () => {
+                form.classList.add('d-none');
+                display.classList.remove('d-none');
+            });
+            form.addEventListener('keydown', event => {
+                if (event.key !== 'Escape') return;
+                event.preventDefault();
+                cancel.click();
+            });
+        });
+    };
+
+    const initInstallPrompts = (scope) => {
+        findAll(scope, '[data-fs-install-prompt="true"]').forEach(root => {
+            if (root.dataset.fsInstallInit === 'true') return;
+            root.dataset.fsInstallInit = 'true';
+            const toastEl = document.getElementById(root.dataset.fsInstallToastId || '');
+            if (!toastEl || !window.bootstrap?.Toast) return;
+            const toast = window.bootstrap.Toast.getOrCreateInstance(toastEl, { autohide: false });
+            const standalone = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (standalone) return;
+            const delay = Math.max(0, Number(root.dataset.fsInstallDelay) || 0);
+            const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            if (ios) {
+                window.setTimeout(() => {
+                    if (!document.body.contains(root)) return;
+                    toastEl.querySelector('.ios-instruction')?.classList.remove('d-none');
+                    toast.show();
+                }, delay);
+                return;
+            }
+            const button = toastEl.querySelector('.android-instruction');
+            const onInstallPrompt = event => {
+                event.preventDefault();
+                root.__fsDeferredInstallPrompt = event;
+                if (!button) return;
+                button.classList.remove('d-none');
+                toast.show();
+            };
+            window.addEventListener('beforeinstallprompt', onInstallPrompt, { once: true });
+            button?.addEventListener('click', async () => {
+                const prompt = root.__fsDeferredInstallPrompt;
+                if (!prompt) return;
+                root.__fsDeferredInstallPrompt = null;
+                await prompt.prompt();
+                const result = await prompt.userChoice;
+                if (result?.outcome === 'accepted') toast.hide();
+            });
+            root.addEventListener('htmx:beforeCleanupElement', () => {
+                window.removeEventListener('beforeinstallprompt', onInstallPrompt);
+            }, { once: true });
+        });
+    };
     const initBS = (scope) => {
         if (!window.bootstrap) return;
         // Tooltips
-        scope.querySelectorAll('[data-bs-toggle="tooltip"]')
+        findAll(scope, '[data-bs-toggle="tooltip"]')
              .forEach(el => new bootstrap.Tooltip(el));
         // Popovers
-        scope.querySelectorAll('[data-bs-toggle="popover"]')
+        findAll(scope, '[data-bs-toggle="popover"]')
              .forEach(el => new bootstrap.Popover(el));
         // Toasts
         const toasts = [];
@@ -24,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
             toasts.push(scope);
         }
         if (scope && scope.querySelectorAll) {
-            scope.querySelectorAll('.toast').forEach(el => toasts.push(el));
+            findAll(scope, '.toast').forEach(el => toasts.push(el));
         }
         toasts.forEach(el => {
             if (el.dataset.fsToastInit === 'true') return;
@@ -38,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const initToggleGroups = (scope) => {
-        scope.querySelectorAll('[data-fs-toggle-group="true"]').forEach(group => {
+        findAll(scope, '[data-fs-toggle-group="true"]').forEach(group => {
             if (group.dataset.fsToggleInit === 'true') return;
             group.dataset.fsToggleInit = 'true';
 
@@ -65,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const initTextClamp = (scope) => {
-        scope.querySelectorAll('[data-fs-text-clamp="true"]').forEach(container => {
+        findAll(scope, '[data-fs-text-clamp="true"]').forEach(container => {
             if (container.dataset.fsTextClampInit === 'true') return;
             container.dataset.fsTextClampInit = 'true';
 
@@ -168,7 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        scope.querySelectorAll('[data-fs-focus-trap="true"]').forEach(container => {
+        findAll(scope, '[data-fs-focus-trap="true"]').forEach(container => {
             if (container.dataset.fsFocusTrapInit === 'true') return;
             container.dataset.fsFocusTrapInit = 'true';
 
@@ -199,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const initSearchableSelect = (scope) => {
-        scope.querySelectorAll('[data-fs-searchable-select="true"]').forEach(container => {
+        findAll(scope, '[data-fs-searchable-select="true"]').forEach(container => {
             if (container.dataset.fsSearchableInit === 'true') return;
             container.dataset.fsSearchableInit = 'true';
 
@@ -239,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const initDateRangePresets = (scope) => {
-        scope.querySelectorAll('[data-fs-date-range="true"]').forEach(form => {
+        findAll(scope, '[data-fs-date-range="true"]').forEach(form => {
             if (form.dataset.fsDateRangeInit === 'true') return;
             form.dataset.fsDateRangeInit = 'true';
 
@@ -272,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const initInfiniteScroll = (scope) => {
-        scope.querySelectorAll('[data-fs-infinite-scroll="true"]').forEach(el => {
+        findAll(scope, '[data-fs-infinite-scroll="true"]').forEach(el => {
             if (el.dataset.fsInfiniteInit === 'true') return;
             el.dataset.fsInfiniteInit = 'true';
 
@@ -306,7 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const initSseTargets = (scope) => {
-        scope.querySelectorAll('[data-fs-sse="true"]').forEach(el => {
+        findAll(scope, '[data-fs-sse="true"]').forEach(el => {
             if (el.dataset.fsSseInit === 'true') return;
             el.dataset.fsSseInit = 'true';
 
@@ -447,7 +604,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const initMermaid = (scope) => {
         if (!window.mermaid) return;
 
-        const nodes = Array.from(scope.querySelectorAll('[data-fs-mermaid="true"]'))
+        const nodes = Array.from(findAll(scope, '[data-fs-mermaid="true"]'))
             .filter(el => el.dataset.fsMermaidInit !== 'true');
         if (nodes.length === 0) return;
 
@@ -483,14 +640,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // OTP Group auto-advance for multi-field OTP inputs
     const initOtpGroups = (scope) => {
-        scope.querySelectorAll('[data-fs-otp-group="true"]').forEach(group => {
+        findAll(scope, '[data-fs-otp-group="true"]').forEach(group => {
             if (group.dataset.fsOtpInit === 'true') return;
             group.dataset.fsOtpInit = 'true';
             const inputs = group.querySelectorAll('.otp-digit-input');
+            const aggregate = group.querySelector('[data-otp-aggregate="true"]');
+            const syncAggregate = () => {
+                if (aggregate) aggregate.value = Array.from(inputs, input => input.value).join('');
+            };
             inputs.forEach((input, idx) => {
                 input.addEventListener('input', (e) => {
                     const val = e.target.value.replace(/\D/g, '');
                     e.target.value = val.slice(-1);
+                    syncAggregate();
                     if (val && idx < inputs.length - 1) {
                         inputs[idx + 1].focus();
                     }
@@ -506,6 +668,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     for (let i = 0; i < Math.min(pasted.length, inputs.length); i++) {
                         inputs[i].value = pasted[i];
                     }
+                    for (let i = pasted.length; i < inputs.length; i++) inputs[i].value = '';
+                    syncAggregate();
                     const focusIdx = Math.min(pasted.length, inputs.length - 1);
                     inputs[focusIdx].focus();
                 });
@@ -515,7 +679,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Tag remove animation
     const initTags = (scope) => {
-        scope.querySelectorAll('[data-fs-tag="true"]').forEach(tag => {
+        findAll(scope, '[data-fs-tag="true"]').forEach(tag => {
             if (tag.dataset.fsTagInit === 'true') return;
             tag.dataset.fsTagInit = 'true';
 
@@ -535,7 +699,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // SwapOnEvent: trigger HTMX swap from custom client events
     const initSwapOnEvent = (scope) => {
-        scope.querySelectorAll('[data-fs-swap-event]').forEach(el => {
+        findAll(scope, '[data-fs-swap-event]').forEach(el => {
             if (el.dataset.fsSwapInit === 'true') return;
             el.dataset.fsSwapInit = 'true';
 
@@ -557,7 +721,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const initMath = (scope) => {
         if (typeof renderMathInElement !== 'function') return;
 
-        scope.querySelectorAll('.faststrap-math').forEach(el => {
+        findAll(scope, '.faststrap-math').forEach(el => {
             if (el.dataset.fsMathInit === 'true') return;
             el.dataset.fsMathInit = 'true';
 
@@ -605,7 +769,7 @@ document.addEventListener('DOMContentLoaded', () => {
             buttons.push(scope);
         }
         if (scope.querySelectorAll) {
-            scope.querySelectorAll('[data-fs-copy="true"]').forEach(btn => buttons.push(btn));
+            findAll(scope, '[data-fs-copy="true"]').forEach(btn => buttons.push(btn));
         }
         buttons.forEach(btn => {
             if (btn.dataset.fsCopyInit === 'true') return;
@@ -654,6 +818,9 @@ document.addEventListener('DOMContentLoaded', () => {
     initMath(document);
     initOfflineBanners(document);
     initCopyButtons(document);
+    initSplitPanes(document);
+    initInlineEditors(document);
+    initInstallPrompts(document);
 
     // HTMX support: Re-initialize on content swap.
     // Cross-version: uses FaststrapHtmx bridge so this fires on htmx 2
@@ -675,6 +842,9 @@ document.addEventListener('DOMContentLoaded', () => {
         initMath(scope);
         initOfflineBanners(scope);
         initCopyButtons(scope);
+        initSplitPanes(scope);
+        initInlineEditors(scope);
+        initInstallPrompts(scope);
     };
     if (window.FaststrapHtmx) {
         window.FaststrapHtmx.onSwap(reinitAfterSwap);

@@ -5,6 +5,9 @@
     --fs-sidebar-bg: var(--fs-surface-muted-bg, #f8f9fa);
     --fs-sidebar-border: var(--fs-surface-border, #dee2e6);
     --fs-main-bg: var(--fs-surface-bg, #fff);
+    --fs-layer-fixed-navigation: 1030;
+    --fs-layer-floating-action: 1035;
+    --fs-layer-notification: 1080;
 }
 
 /* Dashboard Layout */
@@ -330,7 +333,7 @@
 .faststrap-snackbar-bottom {
     position: fixed;
     inset-inline: 1rem;
-    z-index: var(--fs-snackbar-z-index, 1080);
+    z-index: var(--fs-snackbar-z-index, var(--fs-layer-notification, 1080));
     width: min(calc(100% - 2rem), var(--fs-snackbar-max-width, 48rem));
     margin-inline: auto;
 }
@@ -406,3 +409,59 @@ button[data-fs-chip="true"]:focus-visible {
     cursor: pointer;
 }
 
+/* Accessible, responsive split-pane primitive. */
+.faststrap-key-value-row { grid-template-columns: minmax(0, 1fr); }
+.faststrap-touch-target > a,
+.faststrap-touch-target > button,
+.faststrap-touch-target > input,
+.faststrap-touch-target > [role="button"] {
+  display: inline-flex;
+  min-width: var(--faststrap-touch-target-size, 44px);
+  min-height: var(--faststrap-touch-target-size, 44px);
+  align-items: center;
+  justify-content: center;
+}
+@media (min-width: 576px) {
+  .faststrap-key-value-row { grid-template-columns: minmax(9rem, 0.35fr) minmax(0, 1fr); }
+}
+.faststrap-split-pane {
+  display: flex;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+.faststrap-split-pane-left,
+.faststrap-split-pane-right {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.faststrap-split-pane-left { flex-shrink: 0; }
+.faststrap-split-pane-right { flex: 1 1 0; }
+.faststrap-split-pane-divider {
+  z-index: 1;
+  flex: 0 0 0.75rem;
+  cursor: col-resize;
+  touch-action: none;
+  outline-offset: -2px;
+}
+.faststrap-split-pane-divider:focus-visible {
+  outline: 2px solid var(--bs-primary);
+}
+.faststrap-split-pane-stack { flex-direction: column; }
+.faststrap-split-pane-stack .faststrap-split-pane-divider { cursor: row-resize; }
+@media (min-width: 576px) {
+  .faststrap-split-pane-stack.flex-sm-row { flex-direction: row; }
+}
+@media (min-width: 768px) {
+  .faststrap-split-pane-stack.flex-md-row { flex-direction: row; }
+}
+@media (min-width: 992px) {
+  .faststrap-split-pane-stack.flex-lg-row { flex-direction: row; }
+}
+@media (min-width: 1200px) {
+  .faststrap-split-pane-stack.flex-xl-row { flex-direction: row; }
+}
+@media (min-width: 1400px) {
+  .faststrap-split-pane-stack.flex-xxl-row { flex-direction: row; }
+}

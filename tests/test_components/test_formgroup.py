@@ -1,7 +1,8 @@
 """Tests for FormGroup component."""
 
-from fasthtml.common import Input, to_xml
+from fasthtml.common import Div, Input, to_xml
 
+from faststrap import Input as FaststrapInput
 from faststrap.components.forms import FormGroup
 
 
@@ -112,3 +113,24 @@ def test_formgroup_container_structure():
 
     # Should be wrapped in a div with mb-3
     assert "mb-3" in html
+
+
+def test_formgroup_labels_nested_faststrap_control_and_preserves_caller_tree():
+    control = FaststrapInput(name="email", id="account-email")
+    original = to_xml(control)
+    html = to_xml(
+        FormGroup(
+            control, label="Email", help_text="Work address", error="Required", is_invalid=True
+        )
+    )
+    assert 'for="account-email"' in html
+    assert 'aria-describedby="account-email-help account-email-feedback"' in html
+    assert 'aria-invalid="true"' in html
+    assert 'id="account-email-feedback"' in html
+    assert to_xml(control) == original
+
+
+def test_formgroup_arbitrary_tree_links_label_to_actual_control():
+    html = to_xml(FormGroup(Div(Input(name="nested")), label="Nested field"))
+    assert 'for="nested"' in html
+    assert 'id="nested"' in html

@@ -15,6 +15,20 @@ from ...core.types import VariantType
 from .card import Card
 
 
+def _card_style_kwargs(
+    kwargs: dict[str, Any], *, variant: str | None, inverse: bool
+) -> dict[str, Any]:
+    """Translate metric-card styling into Card's class-based contract."""
+    user_cls = kwargs.pop("cls", "")
+    classes = [user_cls]
+    if variant:
+        classes.append(f"bg-{variant}")
+    if inverse:
+        classes.append("text-white")
+    kwargs["cls"] = merge_classes(" ".join(classes))
+    return kwargs
+
+
 @register(category="display")
 @stable
 def StatCard(
@@ -112,7 +126,8 @@ def StatCard(
     else:
         body_content = Div(title_el, value_el)
 
-    return Card(body_content, variant=c_variant, inverse=c_inverse, **kwargs)
+    _card_style_kwargs(kwargs, variant=c_variant, inverse=c_inverse)
+    return Card(body_content, **kwargs)
 
 
 def _trend_badge(
@@ -189,7 +204,8 @@ def MetricCard(
     else:
         body_content = Div(title_el, value_el, delta_el)
 
-    return Card(body_content, variant=c_variant, inverse=c_inverse, **kwargs)
+    _card_style_kwargs(kwargs, variant=c_variant, inverse=c_inverse)
+    return Card(body_content, **kwargs)
 
 
 @register(category="display")
@@ -245,7 +261,8 @@ def TrendCard(
         cls="d-flex align-items-center justify-content-between gap-3",
     )
 
-    return Card(body_content, variant=c_variant, inverse=c_inverse, **kwargs)
+    _card_style_kwargs(kwargs, variant=c_variant, inverse=c_inverse)
+    return Card(body_content, **kwargs)
 
 
 @register(category="display")
@@ -311,4 +328,5 @@ def KPICard(
         Div(*metric_cells, cls="row g-3"),
     )
 
-    return Card(body_content, variant=c_variant, inverse=c_inverse, **kwargs)
+    _card_style_kwargs(kwargs, variant=c_variant, inverse=c_inverse)
+    return Card(body_content, **kwargs)

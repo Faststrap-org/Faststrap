@@ -82,7 +82,11 @@ def render_markdown(
         str,
         markdown_module.markdown(
             text,
-            extensions=extensions or ["extra", "sane_lists", "tables", "fenced_code"],
+            extensions=(
+                extensions
+                if extensions is not None
+                else ["extra", "sane_lists", "tables", "fenced_code"]
+            ),
         ),
     )
 
@@ -94,15 +98,19 @@ def render_markdown(
         str,
         bleach_module.clean(
             html,
-            tags=allowed_tags or DEFAULT_ALLOWED_TAGS,
-            attributes=allowed_attributes or DEFAULT_ALLOWED_ATTRIBUTES,
-            protocols=allowed_protocols or DEFAULT_ALLOWED_PROTOCOLS,
+            tags=allowed_tags if allowed_tags is not None else DEFAULT_ALLOWED_TAGS,
+            attributes=(
+                allowed_attributes if allowed_attributes is not None else DEFAULT_ALLOWED_ATTRIBUTES
+            ),
+            protocols=(
+                allowed_protocols if allowed_protocols is not None else DEFAULT_ALLOWED_PROTOCOLS
+            ),
             strip=True,
         ),
     )
 
 
-@register(category="display")
+@register(category="display", optional_dependencies=("markdown",))
 def Markdown(
     text: str,
     *,

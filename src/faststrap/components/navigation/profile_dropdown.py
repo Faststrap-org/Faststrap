@@ -106,7 +106,7 @@ def ProfileDropdown(
     else:
         avatar_content = Span(
             initials,
-            cls="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center",
+            cls="rounded-circle bg-primary text-body d-inline-flex align-items-center justify-content-center",
             style=f"{inline_size} font-size: {font_size};",
         )
 

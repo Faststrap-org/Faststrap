@@ -54,16 +54,19 @@ def ResourceList(
                 )
 
             status = entry.get("status")
+            status_label = entry.get("status_label")
+            if status_label is None and status:
+                status_label = str(status).title()
             trailing = entry.get("trailing", entry.get("actions"))
             if status and trailing is not None:
                 status_badge = StatusBadge(
-                    str(entry.get("status_label", status)).title(),
+                    str(status_label),
                     status=status,
                 )
                 trailing = Div(status_badge, trailing, cls="d-flex align-items-center gap-2")
             elif status:
                 trailing = StatusBadge(
-                    str(entry.get("status_label", status)).title(),
+                    str(status_label),
                     status=status,
                 )
 

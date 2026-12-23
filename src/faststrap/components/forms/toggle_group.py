@@ -12,7 +12,7 @@ from ...core.registry import register
 from ...utils.attrs import convert_attrs
 
 
-@register(category="forms")
+@register(category="forms", requires_faststrap_runtime=True)
 def ToggleGroup(
     *buttons: Any,
     name: str | None = None,

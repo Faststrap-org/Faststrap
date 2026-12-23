@@ -37,7 +37,11 @@ sequenceDiagram
 )
 ```
 
-Mermaid config is global. If you need custom config, initialize Mermaid manually before rendering.
+Mermaid configuration is global. Faststrap reads `theme` and `security_level`
+from the first component it initializes; values on later Mermaid components do
+not create per-diagram settings. For one configuration across the page, set the
+same values on the first component. For per-diagram configuration, initialize
+Mermaid manually and manage those diagrams in application code.
 
 ---
 
@@ -66,8 +70,8 @@ Only render trusted diagrams when using relaxed security settings. Keep `securit
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `diagram` | `str` | required | Mermaid diagram text. |
-| `theme` | `str \| None` | `UNSET` | Mermaid theme metadata for runtime initialization. |
-| `security_level` | `str \| None` | `UNSET` | Mermaid security level metadata. |
+| `theme` | `str \| None` | `UNSET` | Page-level Mermaid theme; the first initialized component owns global configuration. |
+| `security_level` | `str \| None` | `UNSET` | Page-level Mermaid security setting; the first initialized component owns global configuration. |
 | `min_width` | `str \| int \| None` | `None` | Minimum width. Integers become pixel values. |
 | `**kwargs` | `Any` | | Extra wrapper attributes. |
 

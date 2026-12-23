@@ -22,7 +22,7 @@ DEFAULT_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">
 
 
 @experimental
-@register(category="display", requires_js=True)
+@register(category="display", optional_dependencies=("leaflet",))
 def MapView(
     *,
     latitude: float,

@@ -25,6 +25,9 @@ def test_list_item_supports_mobile_style_slots_and_link_state() -> None:
     assert "faststrap-list-item-subtitle" in html
     assert "faststrap-list-item-meta" in html
     assert 'aria-current="true"' in html
+    assert html.count('href="/people/ada"') == 1
+    assert "<button" in html and "</a>" in html
+    assert html.index("</a>") < html.index("<button")
 
 
 def test_list_item_active_and_loading_states_are_visible_and_non_navigable() -> None:

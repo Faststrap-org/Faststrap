@@ -52,11 +52,10 @@ def KeyValueList(
                 Div(label, cls="fw-semibold text-muted"),
                 Div(value, cls="text-body"),
                 cls=merge_classes(
-                    "d-grid gap-1 gap-sm-3 border-bottom",
+                    "faststrap-key-value-row d-grid gap-1 border-bottom",
                     row_cls,
                     "bg-body-tertiary px-2" if striped and index % 2 else "",
                 ),
-                style="grid-template-columns: minmax(9rem, 0.35fr) 1fr;",
             )
         )
 
@@ -115,11 +114,16 @@ def CodeBlock(
     user_cls = kwargs.pop("cls", "")
     code_cls = f"language-{language}" if language else ""
 
+    from uuid import uuid4
+
+    from ..forms.copy_button import CopyButton
+
+    code_id = f"faststrap-code-{uuid4().hex}"
     header = None
     if filename or copy:
         header = Div(
             Span(filename or "Code", cls="fw-semibold small text-muted"),
-            Span("Copy", cls="badge text-bg-secondary") if copy else "",
+            CopyButton(target=f"#{code_id}", label="Copy code") if copy else "",
             cls="d-flex align-items-center justify-content-between border-bottom px-3 py-2",
         )
 
@@ -128,7 +132,7 @@ def CodeBlock(
         "cls": merge_classes("faststrap-code-block border rounded bg-body-tertiary", user_cls)
     }
     attrs.update(convert_attrs(kwargs))
-    return Div(header or "", Pre(Code(code, cls=code_cls), cls=pre_cls), **attrs)
+    return Div(header or "", Pre(Code(code, cls=code_cls), id=code_id, cls=pre_cls), **attrs)
 
 
 @register(category="display")

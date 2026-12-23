@@ -19,7 +19,7 @@ from ..display.empty_state import EmptyState
 SyncStatus = Literal["synced", "syncing", "offline", "error"]
 
 
-@register(category="feedback")
+@register(category="feedback", requires_faststrap_runtime=True)
 @beta
 def OfflineBanner(
     *children: Any,

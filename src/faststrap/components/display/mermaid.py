@@ -19,7 +19,11 @@ def _normalize_size(value: str | int) -> str:
     return value
 
 
-@register(category="display", requires_js=True)
+@register(
+    category="display",
+    requires_faststrap_runtime=True,
+    optional_dependencies=("mermaid-js",),
+)
 @beta
 def Mermaid(
     diagram: str,
@@ -29,7 +33,13 @@ def Mermaid(
     min_width: str | int | None = None,
     **kwargs: Any,
 ) -> Div:
-    """Render Mermaid diagram text inside a Mermaid container."""
+    """Render Mermaid source in a diagram container.
+
+    Mermaid's JavaScript API has one global configuration per page. Therefore
+    the theme and security level from the first initialized component govern
+    all diagrams in that document; later component values do not reconfigure
+    the global Mermaid renderer.
+    """
     cfg = resolve_defaults(
         "Mermaid",
         theme=theme,

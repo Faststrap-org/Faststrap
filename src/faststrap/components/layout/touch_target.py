@@ -34,6 +34,8 @@ def TouchTarget(
     user_cls = kwargs.pop("cls", "")
     user_style = kwargs.pop("style", "")
     base_style = f"min-width: {min_size}px; min-height: {min_size}px;"
+    if isinstance(user_style, dict):
+        user_style = convert_attrs({"style": user_style}).get("style", "")
     merged_style = f"{base_style} {user_style}".strip() if user_style else base_style
 
     attrs: dict[str, Any] = {
@@ -42,7 +44,7 @@ def TouchTarget(
             "d-inline-flex" if inline else "d-flex",
             user_cls,
         ),
-        "style": merged_style,
+        "style": f"--faststrap-touch-target-size: {min_size}px; {merged_style}",
     }
     attrs.update(convert_attrs(kwargs))
     return Div(*children, **attrs)

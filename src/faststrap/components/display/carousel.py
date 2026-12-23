@@ -175,6 +175,35 @@ def Carousel(
     # Filter None values
     data_attrs = {k: v for k, v in data_attrs.items() if v is not None}
 
+    # Align indicators with an explicitly active slide and make the first
+    # generated CarouselItem active when the caller supplied none. Clone
+    # elements before changing attributes to avoid mutating caller trees.
+    carousel_items = list(items)
+
+    def item_classes(item: Any) -> set[str]:
+        attrs = getattr(item, "attrs", {}) or {}
+        return set(str(attrs.get("class", attrs.get("cls", ""))).split())
+
+    active_indexes = [
+        index
+        for index, item in enumerate(carousel_items)
+        if getattr(item, "tag", getattr(item, "name", None)) == "div"
+        and "active" in item_classes(item)
+        and "carousel-item" in item_classes(item)
+    ]
+    if not active_indexes and carousel_items:
+        first = carousel_items[0]
+        if getattr(
+            first, "tag", getattr(first, "name", None)
+        ) == "div" and "carousel-item" in item_classes(first):
+            cloned_attrs = {
+                key: value for key, value in dict(first.attrs).items() if key != "class"
+            }
+            cloned_attrs["cls"] = merge_classes(" ".join(item_classes(first)), "active")
+            carousel_items[0] = Div(*first.children, **cloned_attrs)
+            active_indexes = [0]
+    active_index = active_indexes[0] if active_indexes else 0
+
     # Build carousel parts
     carousel_parts = []
 
@@ -185,16 +214,16 @@ def Carousel(
                 type="button",
                 data_bs_target=f"#{carousel_id}",
                 data_bs_slide_to=str(i),
-                cls="active" if i == 0 else "",
-                aria_current="true" if i == 0 else None,
+                cls="active" if i == active_index else "",
+                aria_current="true" if i == active_index else None,
                 aria_label=f"Slide {i + 1}",
             )
-            for i in range(len(items))
+            for i in range(len(carousel_items))
         ]
         carousel_parts.append(Div(*indicators_list, cls="carousel-indicators"))
 
     # Inner (slides)
-    carousel_parts.append(Div(*items, cls="carousel-inner"))
+    carousel_parts.append(Div(*carousel_items, cls="carousel-inner"))
 
     # Controls
     if c_controls:

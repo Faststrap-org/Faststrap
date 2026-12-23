@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fasthtml.common import Span
+from fasthtml import common as fh
 
 from ...core.registry import register
 from ...core.types import PlacementType, TriggerType
@@ -56,9 +56,12 @@ def Tooltip(
 
     attrs.update(convert_attrs(kwargs))
 
-    # We use Span by default as it's inline and non-intrusive
-    # Ideally users pass a single child, but we support multiple
-    return Span(*children, **attrs)
+    # The tag option is part of the public API; resolve it from FastHTML's
+    # trusted tag constructors rather than silently ignoring it.
+    wrapper = getattr(fh, tag.title(), None)
+    if wrapper is None or not callable(wrapper):
+        raise ValueError(f"Unsupported FastHTML wrapper tag: {tag!r}")
+    return wrapper(*children, **attrs)
 
 
 @register(category="feedback", requires_js=True)
@@ -113,4 +116,7 @@ def Popover(
 
     # Using Span ("d-inline-block" might be needed for some triggers if wrapper)
     # But let's trust user or default behavior
-    return Span(*children, **attrs)
+    wrapper = getattr(fh, tag.title(), None)
+    if wrapper is None or not callable(wrapper):
+        raise ValueError(f"Unsupported FastHTML wrapper tag: {tag!r}")
+    return wrapper(*children, **attrs)

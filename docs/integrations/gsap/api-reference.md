@@ -2,7 +2,7 @@
 
 The Faststrap Python API is an ergonomic layer over selected GSAP behavior, not a complete Python mirror of GSAP. All declarations become HTML attributes/configuration and are consumed by the browser runtime. Options stored in JSON must be JSON-compatible; do not pass Python functions.
 
-Many helpers below are currently marked `@experimental`. That means Faststrap may change their signatures or behavior. Review maturity labels again for the v0.11.0 release candidate.
+Many helpers below are currently marked `@experimental`. That means Faststrap may change their signatures or behavior. Check each helper's current maturity label before relying on a stable contract.
 
 ## Setup and assets
 

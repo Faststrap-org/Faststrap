@@ -104,6 +104,10 @@ def test_otp_group_individual_inputs():
     assert 'maxlength="1"' in html
     assert 'inputmode="numeric"' in html
     assert "otp-digit-input" in html
+    assert 'type="hidden" name="otp"' in html
+    assert 'id="otp-aggregate"' in html
+    assert 'name="otp_0"' in html
+    assert 'data-otp-aggregate="true"' in html
 
 
 def test_otp_group_gap():

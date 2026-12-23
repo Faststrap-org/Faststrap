@@ -66,6 +66,12 @@ class TestTableVariants:
         html = to_xml(table)
         assert "table-borderless" in html
 
+    def test_bordered_and_borderless_are_rejected_together(self):
+        import pytest
+
+        with pytest.raises(ValueError, match="mutually exclusive"):
+            Table(bordered=True, borderless=True)
+
     def test_hover(self):
         """Hover variant adds correct class."""
         table = Table(hover=True)

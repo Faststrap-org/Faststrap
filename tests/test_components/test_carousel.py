@@ -52,6 +52,27 @@ def test_carousel_indicators():
     assert "carousel-indicators" in html
 
 
+def test_carousel_indicators_follow_explicit_active_slide():
+    carousel = Carousel(
+        CarouselItem(Img(src="1.jpg")),
+        CarouselItem(Img(src="2.jpg"), active=True),
+        indicators=True,
+    )
+    html = to_xml(carousel)
+    indicator_html, slide_html = html.split('class="carousel-inner"', 1)
+    assert indicator_html.count('class="active"') == 1
+    assert 'aria-current="true"' in indicator_html
+    assert 'class="carousel-item active"' in slide_html
+    assert 'src="2.jpg"' in slide_html
+
+
+def test_carousel_marks_first_generated_slide_active_without_mutating_caller():
+    first = CarouselItem(Img(src="1.jpg"))
+    html = to_xml(Carousel(first, CarouselItem(Img(src="2.jpg")), indicators=True))
+    assert 'class="carousel-item active"' in html
+    assert "active" not in str(first.attrs.get("cls", ""))
+
+
 def test_carousel_fade():
     """Test carousel with fade transition."""
     carousel = Carousel(CarouselItem(Img(src="1.jpg"), active=True), fade=True)

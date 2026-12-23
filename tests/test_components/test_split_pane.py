@@ -19,6 +19,10 @@ def test_split_pane_default_ratio() -> None:
     component = SplitPane(Div("L"), Div("R"))
     html = to_xml(component)
     assert 'data-fs-split-ratio="30/70"' in html
+    assert 'data-fs-split-min-left="200px"' in html
+    assert 'data-fs-split-max-left="50%"' in html
+    assert 'role="separator"' in html
+    assert 'aria-orientation="vertical"' in html
 
 
 def test_split_pane_custom_ratio() -> None:
@@ -70,6 +74,15 @@ def test_split_pane_invalid_breakpoint_raises() -> None:
         assert "Invalid breakpoint" in str(exc)
     else:
         raise AssertionError("Expected ValueError for invalid breakpoint")
+
+
+def test_split_pane_rejects_unsupported_units_and_invalid_ratios() -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="sum to 100"):
+        SplitPane(Div("L"), Div("R"), initial_ratio="80/80")
+    with pytest.raises(ValueError, match="px or %"):
+        SplitPane(Div("L"), Div("R"), min_left="10rem")
 
 
 def test_split_pane_no_stack() -> None:

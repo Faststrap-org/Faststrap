@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from fasthtml.common import A, Button, Div, Footer, Nav, Span
+from fasthtml.common import A, Button, Div, Footer, Li, Nav, Ol, Span
 
 from ..components.layout.grid import Container
 from ..core._stability import stable
@@ -66,8 +66,25 @@ def DashboardLayout(
                 data_bs_target=f"#{sidebar_id}",
             ),
             Div(
-                # Breadcrumbs could go here
-                cls="d-flex align-items-center"
+                (
+                    Nav(
+                        Ol(
+                            *[
+                                Li(
+                                    A(label, href=url) if url else Span(label, aria_current="page"),
+                                    cls="breadcrumb-item",
+                                )
+                                for label, url in (breadcrumbs or [])
+                            ],
+                            cls="breadcrumb mb-0",
+                        ),
+                        aria_label="Breadcrumb",
+                        cls="flex-grow-1",
+                    )
+                    if breadcrumbs
+                    else ""
+                ),
+                cls="d-flex align-items-center",
             ),
             Div(user or "", cls="ms-auto"),
             cls="container-fluid",

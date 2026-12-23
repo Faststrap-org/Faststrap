@@ -152,20 +152,27 @@ function isStaticRequest(request) {{
   return url.pathname.startsWith("/static/") || url.pathname.endsWith(".css") || url.pathname.endsWith(".js");
 }}
 
+function mayStore(response) {{
+  const policy = response && (response.headers.get("Cache-Control") || "");
+  return !!response && response.ok && response.type === "basic" && !/private|no-store/i.test(policy);
+}}
+
 async function safePrecache() {{
   const cache = await caches.open(CACHE_NAME);
   await Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)));
 }}
 
+const CACHE_PREFIX = {json.dumps(cache_name + "-")};
+
 async function cleanupOldCaches() {{
   const names = await caches.keys();
-  await Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name)));
+  await Promise.all(names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME).map((name) => caches.delete(name)));
 }}
 
-async function networkFirst(request) {{
+async function networkFirst(request, cacheResponse = false) {{
   try {{
     const response = await fetch(request);
-    if (response && response.ok) {{
+    if (cacheResponse && response && response.ok && response.type === "basic" && !/private|no-store/i.test(response.headers.get("Cache-Control") || "")) {{
       const cache = await caches.open(CACHE_NAME);
       cache.put(request, response.clone());
     }}
@@ -185,7 +192,7 @@ async function staleWhileRevalidate(request) {{
   const cached = await caches.match(request);
   const networkPromise = fetch(request)
     .then(async (response) => {{
-      if (response && response.ok) {{
+      if (mayStore(response)) {{
         const cache = await caches.open(CACHE_NAME);
         cache.put(request, response.clone());
       }}
@@ -208,7 +215,7 @@ async function cacheFirst(request) {{
   if (cached) return cached;
   try {{
     const response = await fetch(request);
-    if (response && response.ok) {{
+      if (mayStore(response)) {{
       const cache = await caches.open(CACHE_NAME);
       cache.put(request, response.clone());
     }}
@@ -257,7 +264,7 @@ self.addEventListener("fetch", (event) => {{
   }}
 
   if (routeStrategy === "network-first") {{
-    event.respondWith(networkFirst(event.request));
+    event.respondWith(networkFirst(event.request, true));
     return;
   }}
 
@@ -271,7 +278,7 @@ self.addEventListener("fetch", (event) => {{
     return;
   }}
 
-  event.respondWith(networkFirst(event.request));
+  // Dynamic and authenticated responses are left to the browser's HTTP cache.
 }});
 
 self.addEventListener("sync", (event) => {{

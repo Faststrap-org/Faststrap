@@ -12,6 +12,8 @@ def test_drawer_basic():
 
     assert "Content" in html
     assert "offcanvas" in html
+    assert 'aria-label="Navigation panel"' in html
+    assert "aria-labelledby" not in html
     assert "offcanvas-body" in html
     assert 'id="testDrawer"' in html
 

@@ -27,8 +27,7 @@ def _build_optimistic_dispatch_script(event_name: str, detail: dict[str, Any]) -
     event_json = json.dumps(event_name)
     detail_json = json.dumps(detail)
     return (
-        f"this.dispatchEvent(new CustomEvent({event_json}, "
-        f"{{bubbles:true,detail:{detail_json}}}));"
+        f"this.dispatchEvent(new CustomEvent({event_json}, {{bubbles:true,detail:{detail_json}}}));"
     )
 
 
@@ -625,6 +624,8 @@ def ConfirmPrompt(
     confirm_button_text: str | None = None,
     cancel_button_text: str | None = None,
     confirm_button_variant: str = "danger",
+    confirm_attrs: dict[str, Any] | None = None,
+    cancel_attrs: dict[str, Any] | None = None,
     **kwargs: Any,
 ) -> Div:
     """HTMX-friendly confirmation prompt.
@@ -639,23 +640,35 @@ def ConfirmPrompt(
             capitalized first word of the message, or "Confirm".
         cancel_button_text: Text for the cancel button. Defaults to "Cancel".
         confirm_button_variant: Bootstrap variant for the confirm button.
+        confirm_attrs: HTML/HTMX attributes for the confirm button.
+        cancel_attrs: HTML attributes for the cancel button.
         **kwargs: Additional HTML attributes for the container.
 
     Returns:
         FastHTML Div element containing the confirmation prompt.
     """
-    resolved_confirm_text = confirm_button_text or message.split()[0].capitalize() or "Confirm"
+    resolved_confirm_text = confirm_button_text or "Confirm"
     resolved_cancel_text = cancel_button_text or "Cancel"
 
+    confirm_button_attrs = {
+        "type": "button",
+        "data_bs_dismiss": "modal",
+        **convert_attrs(dict(confirm_attrs or {})),
+    }
+    cancel_button_attrs = {
+        "type": "button",
+        "data_bs_dismiss": "modal",
+        **convert_attrs(dict(cancel_attrs or {})),
+    }
     confirm_btn = Button(
         resolved_confirm_text,
         variant=confirm_button_variant,  # type: ignore[arg-type]
-        data_bs_dismiss="modal",
+        **confirm_button_attrs,
     )
     cancel_btn = Button(
         resolved_cancel_text,
         variant="secondary",  # type: ignore[arg-type]
-        data_bs_dismiss="modal",
+        **cancel_button_attrs,
     )
 
     prompt_id = kwargs.pop("id", "faststrap-confirm-prompt")

@@ -128,6 +128,9 @@ def test_service_worker_uses_hardened_precache_and_runtime_caching():
     assert "cache.put(request, response.clone())" in sw
     assert 'if (event.request.mode === "navigate")' in sw
     assert "staleWhileRevalidate(event.request)" in sw
+    assert "name.startsWith(CACHE_PREFIX)" in sw
+    assert "event.respondWith(networkFirst(event.request, true));" in sw
+    assert "Cache-Control" in sw
 
 
 def test_service_worker_accepts_cache_and_precache_configuration():

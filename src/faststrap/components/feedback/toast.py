@@ -94,7 +94,7 @@ def SimpleToast(
             )
             duration_ms *= 1000
         duration_seconds = duration_ms / 1000
-        style = f"animation: toastFadeOut 0.5s ease-in-out " f"{duration_seconds}s forwards;"
+        style = f"animation: toastFadeOut 0.5s ease-in-out {duration_seconds}s forwards;"
         existing_style = attrs.get("style", "")
         if existing_style:
             attrs["style"] = f"{existing_style}; {style}"
@@ -201,8 +201,7 @@ def Toast(
     else:
         attrs["data-bs-autohide"] = "false"
 
-    if c_animation:
-        attrs["data-bs-animation"] = "true"
+    attrs["data-bs-animation"] = "true" if c_animation else "false"
 
     # Convert remaining kwargs
     attrs.update(convert_attrs(kwargs))

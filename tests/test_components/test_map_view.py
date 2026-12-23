@@ -28,7 +28,9 @@ def test_map_view_can_skip_asset_injection() -> None:
 def test_map_view_has_stability_and_registry_metadata() -> None:
     assert getattr(MapView, "__faststrap_experimental__", False) is True
     metadata = getattr(MapView, "__faststrap_metadata__", {})
-    assert metadata.get("requires_js") is True
+    assert metadata.get("requires_js") is False
+    assert metadata.get("requires_bootstrap_js") is False
+    assert metadata.get("optional_dependencies") == ("leaflet",)
 
 
 def test_map_view_rejects_invalid_coordinates() -> None:

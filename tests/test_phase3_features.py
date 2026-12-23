@@ -102,6 +102,15 @@ def test_datatable_state_from_request_validates_and_clamps() -> None:
     assert st_state.filters == {"task": "coding"}
 
 
+def test_datatable_state_filter_mapping_is_defensive_and_read_only() -> None:
+    source = {"team": "ops"}
+    state = DataTableState(filters=source)
+    source["team"] = "sales"
+    assert state.filters["team"] == "ops"
+    with pytest.raises(TypeError):
+        state.filters["team"] = "sales"  # type: ignore[index]
+
+
 def test_datatable_from_query_supports_duck_typed_query() -> None:
     rows = [
         {"name": "Alpha", "score": 10},

@@ -74,7 +74,13 @@ def test_tabs_htmx_mode():
     html = to_xml(tabs)
 
     assert "data-bs-toggle" not in html  # Bootstrap JS disabled
-    assert "data-bs-target" not in html
+    assert 'data-bs-target="#a"' in html
+
+
+def test_tabs_target_their_associated_panes():
+    html = to_xml(Tabs(("home", "Home"), ("profile", "Profile")))
+    assert 'data-bs-target="#home"' in html
+    assert 'aria-controls="home"' in html
 
 
 def test_tabs_aria_attributes():

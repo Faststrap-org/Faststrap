@@ -6,6 +6,7 @@ Faststrap registers public components with lightweight metadata so humans, CLIs,
 
 - Discover components by category or search text.
 - Check whether a component requires Bootstrap JavaScript.
+- Distinguish Bootstrap JavaScript, Faststrap's runtime, and optional integrations.
 - Build documentation, tooling, or agent workflows from the same public component inventory.
 - Keep custom components discoverable when you use the `@register` decorator.
 
@@ -18,7 +19,13 @@ display_components = list_components(category="display")
 card_like = find_components("card")
 
 for meta in list_component_metadata(category="feedback"):
-    print(meta["name"], meta["requires_js"])
+    print(
+        meta["name"],
+        meta["stability"],
+        meta["requires_bootstrap_js"],
+        meta["requires_faststrap_runtime"],
+        meta["optional_dependencies"],
+    )
 ```
 
 ## Categories
@@ -97,7 +104,11 @@ Common metadata keys:
 | --- | --- | --- |
 | `name` | `str` | Registered component name. |
 | `category` | `str \| None` | Registry category. |
-| `requires_js` | `bool` | Whether Bootstrap JavaScript is needed. |
+| `requires_js` | `bool` | Backward-compatible alias for whether Bootstrap JavaScript is needed. |
+| `requires_bootstrap_js` | `bool` | Explicit name for the Bootstrap JavaScript requirement; mirrors `requires_js` for compatibility. |
+| `requires_faststrap_runtime` | `bool` | Whether Faststrap's own JavaScript runtime is required. |
+| `optional_dependencies` | `tuple[str, ...]` | Optional Python extras or browser libraries used by the component. For example, `Markdown` reports `("markdown",)`, while `Math` and `Mermaid` report their external browser libraries. |
+| `stability` | `str` | Live stability marker: `stable`, `beta`, `experimental`, or `unmarked`. |
 | `bootstrap_version` | `str` | Minimum Bootstrap version recorded by the component. |
 | `module` | `str` | Python module where the component is defined. |
 | `doc` | `str \| None` | Component docstring. |

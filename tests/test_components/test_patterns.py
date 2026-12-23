@@ -26,7 +26,7 @@ def test_feature_supports_child_class_customization():
     html = to_xml(feature)
 
     assert "feature-item" in html
-    assert "feature-icon bg-primary text-white rounded-4 shadow-sm" in html
+    assert "feature-icon bg-primary text-body rounded-4 shadow-sm" in html
     assert "display-6" in html
     assert "lead" in html
 
@@ -90,7 +90,7 @@ def test_pricing_group_supports_header_and_grid_customization():
     assert "display-5" in html
     assert "lead" in html
     assert "align-items-stretch gx-5" in html
-    assert "col-md-6 mb-4 h-100" in html
+    assert "col-12 col-md-6 col-lg-6 col-xl-6 mb-4 h-100" in html
     assert 'data-role="pricing-header"' in html
     assert 'data-grid="pricing-row"' in html
     assert 'data-col="pricing-tier"' in html
@@ -265,7 +265,7 @@ def test_testimonial_section_supports_header_and_grid_customization():
     assert "display-6" in html
     assert "lead" in html
     assert "align-items-stretch gx-5" in html
-    assert "col-md-6 mb-4 h-100" in html
+    assert "col-12 col-md-6 col-lg-6 col-xl-6 mb-4 h-100" in html
     assert 'data-role="testimonials-header"' in html
     assert 'data-grid="testimonials-row"' in html
     assert 'data-col="testimonial-item"' in html

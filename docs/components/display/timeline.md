@@ -18,6 +18,7 @@ Timeline(
         "Account created",
         description="Ada created the workspace.",
         time="09:15",
+    datetime="2026-12-23T09:15:00+01:00",
         icon="person-plus",
         variant="success",
     ),
@@ -64,6 +65,7 @@ TimelineItem(
 | `TimelineItem` | `title` | `str` | Main event title. |
 | `TimelineItem` | `description` | `Any | None` | Supporting event text or content. |
 | `TimelineItem` | `time` | `str | None` | Timestamp or relative time. |
+| `TimelineItem` | `datetime` | `str | None` | Machine-readable date/time for `time`, following the HTML `datetime` format. When omitted, `time` remains plain display text so relative labels such as “Today” stay valid. |
 | `TimelineItem` | `icon` | `str | None` | Bootstrap icon name. |
 | `TimelineItem` | `variant` | `str` | Bootstrap marker variant. |
 | `TimelineItem` | `meta` | `Any | None` | Optional extra content such as badges or links. |

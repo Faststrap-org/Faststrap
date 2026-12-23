@@ -6,13 +6,15 @@ from faststrap.components.feedback import InstallPrompt
 
 
 def test_install_prompt_basic():
-    """InstallPrompt renders wrapper, toast, and script."""
+    """InstallPrompt renders a lifecycle-managed wrapper and toast."""
     prompt = InstallPrompt()
     html = to_xml(prompt)
 
     assert "faststrap-pwa-prompt" in html
     assert "pwa-install-toast" in html
-    assert "new bootstrap.Toast" in html
+    assert 'data-fs-install-prompt="true"' in html
+    assert "data-fs-install-toast-id" in html
+    assert "<script" not in html
 
 
 def test_install_prompt_custom_text():
@@ -30,7 +32,7 @@ def test_install_prompt_custom_text():
     assert "Install for offline support." in html
     assert "Tap Share and then Add to Home Screen." in html
     assert "Install Now" in html
-    assert "1500" in html
+    assert 'data-fs-install-delay="1500"' in html
 
 
 def test_install_prompt_container_position():

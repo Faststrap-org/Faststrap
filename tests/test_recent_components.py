@@ -68,14 +68,13 @@ class TestImage:
     def test_dimensions(self):
         img = Image(src="test.jpg", width=300, height=200)
         html = to_xml(img)
-        assert 'width="300px"' in html
-        assert 'height="200px"' in html
+        assert 'width="300"' in html
+        assert 'height="200"' in html
 
     def test_dimensions_string(self):
         img = Image(src="test.jpg", width="50%", height="auto")
         html = to_xml(img)
-        assert 'width="50%"' in html
-        assert 'height="auto"' in html
+        assert 'style="width: 50%; height: auto"' in html
 
     def test_respects_defaults(self):
         set_component_defaults("Image", fluid=True, rounded=True)

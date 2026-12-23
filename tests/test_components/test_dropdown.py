@@ -63,6 +63,12 @@ def test_dropdown_with_divider():
     assert "dropdown-divider" in html
 
 
+def test_dropdown_divider_helper_is_not_nested_in_another_list_item():
+    html = to_xml(Dropdown("Before", DropdownDivider(), "After"))
+    assert '<li class="dropdown-divider"></li>' in html
+    assert '<li class="dropdown-item"><li' not in html
+
+
 def test_dropdown_with_links():
     """Dropdown works with A elements."""
     link = A("Custom Link", href="/custom")

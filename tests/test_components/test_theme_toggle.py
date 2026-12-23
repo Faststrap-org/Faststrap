@@ -13,6 +13,7 @@ def test_theme_toggle_basic():
     assert "form-check" in html
     assert "form-switch" in html
     assert "/theme/toggle" in html
+    assert 'aria-label="Dark Mode"' in html
 
 
 def test_theme_toggle_light_theme():

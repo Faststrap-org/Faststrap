@@ -91,8 +91,9 @@ add_pwa(
 - `enable_background_sync`: enables service worker `sync` event hooks
 - `background_sync_tag`: tag used when registering sync tasks
 
-This is intentionally a foundation layer for v0.6.x work; request queue
-persistence/replay is still application-defined.
+The generated `sync` handler currently invokes a no-op hook. This option does
+not persist, load, or replay queued requests. Queue storage, authentication,
+conflict handling, and replay remain application responsibilities.
 
 ## Route-Aware Cache Policies (Opt-in)
 

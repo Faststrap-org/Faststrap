@@ -24,7 +24,11 @@ SSESwapType = Literal[
 ]
 
 
-@register(category="display", requires_js=True)
+@register(
+    category="display",
+    requires_faststrap_runtime=True,
+    optional_dependencies=("htmx-ext-sse",),
+)
 @beta
 def SSETarget(
     *children: Any,

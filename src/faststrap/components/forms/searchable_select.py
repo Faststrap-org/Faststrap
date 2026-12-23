@@ -42,7 +42,7 @@ def _stable_searchable_select_id(
     return f"searchable-select-{digest}"
 
 
-@register(category="forms")
+@register(category="forms", requires_faststrap_runtime=True)
 def SearchableSelect(
     endpoint: str,
     name: str,
@@ -174,6 +174,7 @@ def SearchableSelect(
     # Build search input
     search_input = Input(
         type="search",
+        name="q",
         id=input_id,
         placeholder=placeholder,
         cls=" ".join(input_classes),
@@ -182,6 +183,8 @@ def SearchableSelect(
         hx_target=f"#{results_id}",
         hx_swap="innerHTML",
         autocomplete="off",
+        required=required,
+        aria_controls=results_id,
         minlength=min_chars if min_chars > 0 else None,
     )
 
@@ -237,9 +240,9 @@ def SearchableSelect(
         name=name,
         id=select_id,
         cls="d-none",
-        required=required,
-        tabindex="-1",
+        required=False,
         aria_hidden="true",
+        aria_required="true" if required else None,
     )
 
     # Build container

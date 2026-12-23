@@ -42,7 +42,10 @@ def _to_html(fig: Any, *, include_js: bool) -> str:
         return str(fig.to_html())
 
 
-@register(category="display")
+@register(
+    category="display",
+    optional_dependencies=("matplotlib", "plotly", "altair"),
+)
 @beta
 def Chart(
     figure: Any,

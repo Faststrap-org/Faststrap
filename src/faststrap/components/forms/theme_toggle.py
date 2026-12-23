@@ -90,6 +90,7 @@ def ThemeToggle(
         id=toggle_id,
         checked=is_checked,
         role="switch",
+        aria_label=label_text,
         hx_post=endpoint,
         hx_trigger="change",
         hx_swap="none",  # Server handles the update

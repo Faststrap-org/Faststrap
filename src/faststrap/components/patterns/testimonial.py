@@ -75,11 +75,13 @@ def Testimonial(
         stars = []
         for i in range(5):
             star_icon = "star-fill" if i < rating else "star"
-            stars.append(Icon(star_icon, cls="text-warning"))
+            stars.append(Icon(star_icon, cls="text-warning", aria_hidden="true"))
 
         rating_section = Div(
             *stars,
             cls="mb-3",
+            role="img",
+            aria_label=f"Rated {max(0, min(5, rating))} out of 5 stars",
         )
 
     # Build author info
@@ -229,14 +231,18 @@ def TestimonialSection(
     )
 
     # Build testimonial grid
-    col_size = 12 // columns
+    if columns < 1 or columns > 6:
+        raise ValueError("columns must be between 1 and 6")
     testimonial_cols = []
     for testimonial in testimonials:
         current_col_attrs = dict(col_attrs)
         testimonial_cols.append(
             Col(
                 testimonial,
-                md=col_size,
+                span=12,
+                md=6 if columns > 1 else 12,
+                lg=4 if columns >= 3 else (6 if columns == 2 else 12),
+                xl=3 if columns >= 4 else (4 if columns == 3 else (6 if columns == 2 else 12)),
                 cls=merge_classes("mb-4", col_cls, current_col_attrs.pop("cls", "")),
                 **current_col_attrs,
             )

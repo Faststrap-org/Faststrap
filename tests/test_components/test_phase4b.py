@@ -48,6 +48,22 @@ def test_overlays():
     assert 'data-bs-placement="left"' in html_p
 
 
+def test_overlays_honor_wrapper_tag():
+    tooltip_html = to_xml(Tooltip("Tip", "Trigger", tag="button", type="button"))
+    popover_html = to_xml(Popover("Title", "Body", "Trigger", tag="button", type="button"))
+    assert tooltip_html.startswith("<button ")
+    assert 'data-bs-toggle="tooltip"' in tooltip_html
+    assert popover_html.startswith("<button ")
+    assert 'data-bs-toggle="popover"' in popover_html
+
+
+def test_overlays_reject_unknown_wrapper_tag():
+    import pytest
+
+    with pytest.raises(ValueError, match="Unsupported FastHTML wrapper tag"):
+        Tooltip("Tip", "Trigger", tag="not_a_tag")
+
+
 def test_figure():
     """Test Figure component."""
     f = Figure("img.jpg", caption="My Caption", size="50%")
@@ -87,6 +103,23 @@ def test_stat_card_accepts_delta_alias_and_theme_hook():
     assert "faststrap-stat-card" in html
     assert "+8%" in html
     assert "text-success" in html
+
+
+def test_metric_cards_translate_variant_and_inverse_to_card_classes():
+    from faststrap.components.display.stat_card import KPICard, MetricCard, TrendCard
+
+    for component in (
+        StatCard("Revenue", "$12k", variant="primary", inverse=True),
+        MetricCard("Revenue", "$12k", variant="primary", inverse=True),
+        TrendCard("Revenue", "$12k", variant="primary", inverse=True),
+        KPICard("Revenue", [("Today", "$12k")], variant="primary", inverse=True),
+    ):
+        html = to_xml(component)
+        assert 'class="card ' in html
+        assert "bg-primary" in html
+        assert "text-white" in html
+        assert " variant=" not in html
+        assert " inverse=" not in html
 
 
 def test_confirm_dialog():

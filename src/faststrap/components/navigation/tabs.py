@@ -92,6 +92,7 @@ def Tabs(
             "cls": link_classes,
             "id": btn_id,
             "type": "button",
+            "data_bs_target": f"#{tab_id}",
             "role": "tab",
             "aria_controls": tab_id,
             "aria_selected": "true" if is_active else "false",

@@ -50,12 +50,11 @@
 
 .faststrap-flip-card-back {
   background-color: var(--bs-primary);
-  color: var(--bs-white);
+  color: var(--fs-on-primary, var(--bs-white));
   transform: rotateY(180deg);
 }
 
 .faststrap-tilt-card {
-  cursor: pointer;
   transform-style: preserve-3d;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -420,7 +419,7 @@
 
 .faststrap-floating-action-button {
   position: fixed;
-  z-index: 1000;
+  z-index: var(--fs-fab-z-index, var(--fs-layer-floating-action, 1035));
   display: inline-flex;
   width: var(--fs-fab-size, 56px);
   height: var(--fs-fab-size, 56px);
@@ -519,5 +518,32 @@
   .faststrap-typewriter-loader,
   .faststrap-shadow-loader {
     animation: none !important;
+  }
+
+  .faststrap-typewriter-loader,
+  .faststrap-shadow-loader {
+    width: fit-content;
+    overflow: visible;
+    clip-path: none;
+    color: var(--bs-body-color);
+    letter-spacing: normal;
+    text-shadow: none;
+  }
+
+  .faststrap-flip-card-inner {
+    display: block;
+    transform: none !important;
+    transform-style: flat;
+  }
+
+  .faststrap-flip-card-front,
+  .faststrap-flip-card-back {
+    position: relative;
+    inset: auto;
+    display: block;
+    height: auto;
+    transform: none;
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
   }
 }

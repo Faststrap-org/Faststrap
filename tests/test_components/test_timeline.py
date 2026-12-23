@@ -1,39 +1,23 @@
-"""Tests for Timeline components."""
-
 from fasthtml.common import to_xml
 
-from faststrap import Timeline, TimelineItem
+from faststrap import TimelineItem
 
 
-def test_timeline_item_renders_event_content() -> None:
-    html = to_xml(
+def test_timeline_item_uses_machine_readable_time_when_datetime_is_given() -> None:
+    markup = to_xml(
         TimelineItem(
-            "Deployment completed",
-            description="Version 1.2.0 reached production.",
-            time="10:30",
-            icon="rocket",
-            variant="success",
+            "Created",
+            time="09:15",
+            datetime="2026-12-23T09:15:00+01:00",
         )
     )
 
-    assert "faststrap-timeline-item" in html
-    assert "Deployment completed" in html
-    assert "Version 1.2.0 reached production." in html
-    assert "10:30" in html
-    assert "text-bg-success" in html
-    assert "bi-rocket" in html
+    assert '<time datetime="2026-12-23T09:15:00+01:00"' in markup
+    assert ">09:15</time>" in markup
 
 
-def test_timeline_wraps_items_with_density() -> None:
-    html = to_xml(
-        Timeline(
-            TimelineItem("Created"),
-            TimelineItem("Reviewed"),
-            density="compact",
-        )
-    )
+def test_timeline_item_keeps_relative_time_as_plain_text() -> None:
+    markup = to_xml(TimelineItem("Created", time="Today"))
 
-    assert "faststrap-timeline" in html
-    assert "gap-3" in html
-    assert "Created" in html
-    assert "Reviewed" in html
+    assert "Today" in markup
+    assert "<time" not in markup

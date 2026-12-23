@@ -77,7 +77,7 @@ def OTPInput(
     return Div(Input(**attrs))
 
 
-@register(category="forms", requires_js=True)
+@register(category="forms", requires_faststrap_runtime=True)
 @stable
 def OTPInputGroup(
     length: int = 6,
@@ -140,6 +140,7 @@ def OTPInputGroup(
     )
 
     inputs = []
+    aggregate_id = f"{name}-aggregate"
     for i in range(length):
         input_attrs: dict[str, Any] = {
             "cls": merge_classes(" ".join(input_classes), ""),
@@ -149,6 +150,7 @@ def OTPInputGroup(
             "maxlength": "1",
             "autocomplete": "one-time-code",
             "name": f"{name}_{i}",
+            "id": f"{aggregate_id}-{i}",
             "data_otp_index": str(i),
             "data_otp_length": str(length),
             "data_otp_name": name,
@@ -163,7 +165,12 @@ def OTPInputGroup(
     container_attrs: dict[str, Any] = {
         "cls": container_cls,
         "data_fs_otp_group": "true",
+        "data_fs_otp_aggregate_id": aggregate_id,
     }
     container_attrs.update(convert_attrs(kwargs))
 
-    return Div(*inputs, **container_attrs)
+    return Div(
+        Input(type="hidden", name=name, id=aggregate_id, data_otp_aggregate="true"),
+        *inputs,
+        **container_attrs,
+    )

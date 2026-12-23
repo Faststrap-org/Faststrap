@@ -11,19 +11,11 @@ from fasthtml.common import A, Button, Div, Span
 from ...core._stability import beta
 from ...core.base import merge_classes
 from ...core.registry import register
-from ...utils.attrs import convert_attrs
+from ...utils.attrs import convert_attrs, merge_style
 from ...utils.icons import Icon
 
 CollectionMode = Literal["list", "grid", "cards", "compact"]
 ListDensity = Literal["compact", "comfortable", "spacious"]
-
-
-def _merge_style(base: str, user_style: Any) -> str:
-    if not user_style:
-        return base
-    if isinstance(user_style, dict):
-        user_style = "; ".join(f"{key}: {value}" for key, value in user_style.items())
-    return f"{base.rstrip('; ')}; {str(user_style).strip()}"
 
 
 def _ensure_list_item(item: Any, wrapper_cls: str) -> Any:
@@ -117,7 +109,19 @@ def ListItem(
     attrs.update(convert_attrs(kwargs))
 
     if href and not (disabled or loading):
-        return A(*row_parts, href=href, **attrs)
+        if trailing is None and not loading:
+            return A(*row_parts, href=href, **attrs)
+
+        # Keep secondary actions outside the navigation link. This preserves
+        # the trailing slot without emitting nested interactive controls.
+        link_parts = row_parts[:2] if leading is not None else row_parts[:1]
+        trailing_parts = row_parts[len(link_parts) :]
+        main_link = A(
+            *link_parts,
+            href=href,
+            cls="faststrap-list-item-main-link d-flex align-items-center gap-3 flex-grow-1 min-w-0 text-reset text-decoration-none",
+        )
+        return Div(main_link, *trailing_parts, **attrs)
     if href:
         if disabled or loading:
             attrs["tabindex"] = "-1"
@@ -192,6 +196,8 @@ def GridList(
     """Render a responsive CSS grid for cards, files, products, or records."""
     if columns is not None and columns < 1:
         raise ValueError("columns must be at least 1")
+    if isinstance(gap, int) and not 0 <= gap <= 5:
+        raise ValueError("numeric gap must be between 0 and 5")
 
     user_cls = kwargs.pop("cls", "")
     user_style = kwargs.pop("style", None)
@@ -221,7 +227,7 @@ def GridList(
     attrs: dict[str, Any] = {
         "cls": merge_classes("faststrap-grid-list", user_cls),
         "role": "list",
-        "style": _merge_style("; ".join(part for part in styles if part), user_style),
+        "style": merge_style("; ".join(part for part in styles if part), user_style),
     }
     if label:
         attrs["aria-label"] = label

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from fasthtml.common import H6, Div, P, Small, Span
+from fasthtml.common import H6, Div, P, Small, Span, ft
 
 from ...core._stability import beta
 from ...core.base import merge_classes
@@ -22,6 +22,7 @@ def TimelineItem(
     *,
     description: Any | None = None,
     time: str | None = None,
+    datetime: str | None = None,
     icon: str | None = None,
     variant: str = "primary",
     active: bool = False,
@@ -51,7 +52,11 @@ def TimelineItem(
     body_parts: list[Any] = [
         Div(
             H6(title, cls="mb-1"),
-            Small(time, cls="text-muted") if time else "",
+            (
+                ft("time", time, datetime=datetime, cls="text-muted small")
+                if time and datetime
+                else Small(time, cls="text-muted") if time else ""
+            ),
             cls="d-flex flex-wrap align-items-baseline justify-content-between gap-2",
         )
     ]

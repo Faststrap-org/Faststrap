@@ -90,3 +90,15 @@ def test_separator_data_attributes():
     html = to_xml(sep)
 
     assert 'data-section="intro"' in html
+
+
+def test_labeled_separator_applies_custom_thickness_to_lines():
+    html = to_xml(Separator(label="Or", thickness=3))
+    assert html.count("border-top-width: 3px") == 2
+
+
+def test_separator_spacing_uses_bootstrap_range():
+    import pytest
+
+    with pytest.raises(ValueError, match="between 0 and 5"):
+        Separator(spacing=6)

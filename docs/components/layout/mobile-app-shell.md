@@ -37,6 +37,13 @@ MobileAppShell(
 
 The shell renders a `main-content` landmark by default. With a sidebar, the shell places the sidebar and main region in a shared desktop flex row; below the configured breakpoint the sidebar is hidden and the main content remains in the mobile flow. `BottomNav` already applies its own bottom safe-area inset, so the shell does not add a second inset to that slot. Pass navigation components through the slots rather than duplicating their markup in the page body.
 
+Fixed navigation follows Bootstrap's fixed layer. Floating actions and
+notifications use `--fs-layer-floating-action` and `--fs-layer-notification`.
+When a page combines a bottom navigation bar with a floating action, adjust the
+action's bottom inset so it sits above the navigation's safe-area region instead
+of covering a navigation item. Modal and offcanvas layers remain owned by
+Bootstrap.
+
 ::: faststrap.components.layout.mobile_app_shell.MobileAppShell
     options:
         show_source: true

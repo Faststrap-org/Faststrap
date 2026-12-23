@@ -17,7 +17,7 @@ def Feature(
     title: str,
     description: str,
     icon: str | Any | None = None,
-    icon_cls: str = "bg-primary text-white",
+    icon_cls: str = "bg-primary text-body",
     icon_wrapper_cls: str | None = None,
     title_cls: str = "fs-4 fw-bold",
     description_cls: str = "text-muted",

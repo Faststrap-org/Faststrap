@@ -49,3 +49,18 @@ def test_svg_missing_dependency_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(svg_module.importlib, "import_module", fake_import)
     with pytest.raises(ImportError, match="Install with `pip install faststrap\\[markdown\\]`"):
         render_svg("<svg></svg>")
+
+
+def test_svg_preserves_explicit_empty_sanitizer_policies(monkeypatch: pytest.MonkeyPatch) -> None:
+    received = {}
+
+    def fake_import(name: str):
+        if name == "bleach":
+            return SimpleNamespace(clean=lambda html, **kwargs: received.update(kwargs) or html)
+        raise ImportError
+
+    monkeypatch.setattr(svg_module.importlib, "import_module", fake_import)
+    render_svg("<svg></svg>", allowed_tags=[], allowed_attributes={}, allowed_protocols=[])
+    assert received["tags"] == []
+    assert received["attributes"] == {}
+    assert received["protocols"] == []

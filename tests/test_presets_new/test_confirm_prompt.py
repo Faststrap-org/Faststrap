@@ -25,8 +25,21 @@ def test_confirm_prompt_has_confirm_and_cancel_buttons():
     """ConfirmPrompt renders confirm and cancel buttons."""
     html = to_xml(ConfirmPrompt("Delete this item?"))
 
-    assert "Delete" in html
+    assert "Confirm" in html
     assert "Cancel" in html
+
+
+def test_confirm_prompt_accepts_htmx_attributes_for_confirm_action():
+    html = to_xml(
+        ConfirmPrompt(
+            "Archive this record?",
+            confirm_attrs={"hx_post": "/records/1/archive", "hx_target": "#records"},
+            cancel_attrs={"data_testid": "cancel-confirmation"},
+        )
+    )
+    assert 'hx-post="/records/1/archive"' in html
+    assert 'hx-target="#records"' in html
+    assert 'data-testid="cancel-confirmation"' in html
 
 
 def test_confirm_prompt_custom_confirm_text():

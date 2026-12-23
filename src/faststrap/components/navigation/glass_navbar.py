@@ -1,6 +1,7 @@
 """Premium Glass Navbar with glassmorphism effect."""
 
 from typing import Any, Literal
+from uuid import uuid4
 
 from fasthtml.common import A, Button, Div, Nav, Span
 
@@ -22,6 +23,7 @@ def GlassNavbar(
     theme: str | None = UNSET,
     sticky: bool | None = UNSET,
     expand: str | None = UNSET,
+    collapse_id: str | None = None,
     **kwargs: Any,
 ) -> Nav:
     """Premium glassmorphism navbar with blur and transparency.
@@ -86,6 +88,7 @@ def GlassNavbar(
     c_theme = cfg.get("theme", "light")
     c_sticky = cfg.get("sticky", True)
     c_expand = cfg.get("expand", "lg")
+    collapse_id = collapse_id or f"glassNavbarContent-{uuid4().hex}"
 
     # Blur values
     blur_values = {"low": "5px", "medium": "10px", "high": "20px"}
@@ -153,8 +156,8 @@ def GlassNavbar(
             cls="navbar-toggler",
             type="button",
             data_bs_toggle="collapse",
-            data_bs_target="#glassNavbarContent",
-            aria_controls="glassNavbarContent",
+            data_bs_target=f"#{collapse_id}",
+            aria_controls=collapse_id,
             aria_expanded="false",
             aria_label="Toggle navigation",
         )
@@ -178,7 +181,7 @@ def GlassNavbar(
         Div(
             Div(*nav_items, cls="navbar-nav ms-auto"),
             cls="collapse navbar-collapse",
-            id="glassNavbarContent",
+            id=collapse_id,
         )
     )
 
