@@ -13,6 +13,9 @@ def test_range_slider_single():
 
 
 def test_range_slider_dual():
-    html = to_xml(RangeSlider("range", dual=True, min_selected=10, max_selected=90))
+    html = to_xml(RangeSlider("range", label="Price", dual=True, min_selected=10, max_selected=90))
     assert 'name="range_min"' in html
     assert 'name="range_max"' in html
+    assert 'role="group"' in html
+    assert 'aria-labelledby="range-label"' in html
+    assert 'for="range"' not in html

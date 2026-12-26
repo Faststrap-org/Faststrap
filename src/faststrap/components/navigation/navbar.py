@@ -13,6 +13,7 @@ from ...core.registry import register
 from ...core.theme import UNSET, resolve_defaults
 from ...core.types import ExpandType
 from ...utils.attrs import convert_attrs
+from ..forms._controls import add_classes
 
 
 def _get_next_navbar_id() -> str:
@@ -64,9 +65,8 @@ def _normalize_nav_item(item: Any) -> Any:
         classes = str(
             getattr(item, "attrs", {}).get("class") or getattr(item, "attrs", {}).get("cls") or ""
         )
-        if "nav-link" not in classes:
-            classes = merge_classes(classes, "nav-link")
-            item.attrs["cls"] = classes
+        if "nav-link" not in classes.split():
+            add_classes(item, "nav-link")
         return Div(item, cls="nav-item")
 
     return item

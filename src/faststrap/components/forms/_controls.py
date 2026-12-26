@@ -50,3 +50,20 @@ def add_description(control: Any, description_id: str) -> None:
         ids.append(description_id)
     attrs.pop("aria_describedby", None)
     attrs["aria-describedby"] = " ".join(ids)
+
+
+def add_classes(element: Any, *classes: str) -> None:
+    """Add CSS classes to an already-constructed FastHTML element."""
+    if element is None or not hasattr(element, "attrs"):
+        return
+    attrs = element.attrs
+    existing = str(attrs.get("class") or attrs.get("cls") or "").strip()
+    merged = existing
+    for cls_name in classes:
+        if cls_name:
+            for token in str(cls_name).split():
+                if token and token not in merged.split():
+                    merged = f"{merged} {token}".strip()
+    attrs.pop("cls", None)
+    if merged:
+        attrs["class"] = merged

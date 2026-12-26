@@ -11,7 +11,7 @@ from fasthtml.common import Div, Label, Small
 from ...core.base import merge_classes
 from ...core.registry import register
 from ...utils.attrs import convert_attrs
-from ._controls import add_description, clone_with_control
+from ._controls import add_classes, add_description, clone_with_control
 
 
 @register(category="forms")
@@ -116,12 +116,10 @@ def FormGroup(
 
     # Add validation classes to input
     if control is not None:
-        input_cls = control.attrs.get("cls", "")
         if is_invalid:
-            input_cls = merge_classes(input_cls, "is-invalid")
+            add_classes(control, "is-invalid")
         elif is_valid:
-            input_cls = merge_classes(input_cls, "is-valid")
-        control.attrs["cls"] = input_cls
+            add_classes(control, "is-valid")
 
     # Build help text
     help_element = None

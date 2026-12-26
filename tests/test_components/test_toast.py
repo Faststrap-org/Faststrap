@@ -251,6 +251,7 @@ def test_toast_response_standard_and_modern():
     assert 'hx-swap-oob="afterbegin:#toast-container"' in std_html
     assert "text-bg-success" in std_html
     assert "Saved!" in std_html
+    assert not std_html.lstrip().startswith('<div role="status"')
 
     content2, modern_toast = toast_response(
         Div("Updated"),

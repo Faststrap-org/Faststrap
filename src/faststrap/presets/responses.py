@@ -10,6 +10,7 @@ import json
 import re
 from typing import Any
 
+from fasthtml.common import Div
 from starlette.responses import Response
 
 from ..components.feedback.modern_toast import ModernToast
@@ -250,29 +251,28 @@ def toast_response(
         out-of-band swap feature (hx-swap-oob).
     """
 
-    # Create toast with OOB swap
+    # Create toast wrapped in an OOB container so HTMX afterbegin inserts the full toast element
     if modern:
         title = toast_kwargs.pop("title", variant.title())
         toast = ModernToast(
             title,
             message,
             intent=toast_kwargs.pop("intent", "error" if variant == "danger" else variant),
-            hx_swap_oob=f"afterbegin:#{toast_id}",
             **toast_kwargs,
         )
     else:
         toast = Toast(
             message,
             variant=variant,  # type: ignore
-            hx_swap_oob=f"afterbegin:#{toast_id}",
             **toast_kwargs,
         )
+    oob_toast = Div(toast, hx_swap_oob=f"afterbegin:#{toast_id}")
 
     # Return both content and OOB toast
     # HTMX will swap content into target AND toast into container
     if isinstance(content, (list, tuple)):
-        return (*content, toast)
-    return (content, toast)
+        return (*content, oob_toast)
+    return (content, oob_toast)
 
 
 @beta
@@ -326,10 +326,9 @@ def multi_response(
             t = Toast(
                 toast,
                 variant=toast_variant,  # type: ignore
-                hx_swap_oob=f"afterbegin:#{toast_id}",
                 **toast_kwargs,
             )
-            items.append(t)
+            items.append(Div(t, hx_swap_oob=f"afterbegin:#{toast_id}"))
         else:
             items.append(toast)
 

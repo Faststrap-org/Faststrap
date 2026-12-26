@@ -94,8 +94,15 @@ def RangeSlider(
             value_display = Span(f"{display_value}{c_value_suffix}", cls="small text-muted")
 
     nodes: list[Any] = []
+    wrapper_attrs: dict[str, Any] = {"cls": "mb-3 faststrap-range-slider"}
     if label:
-        nodes.append(Label(label, **{"for": slider_id}, cls="form-label"))
+        if c_dual:
+            label_id = f"{slider_id}-label"
+            nodes.append(Span(label, id=label_id, cls="form-label d-block"))
+            wrapper_attrs["role"] = "group"
+            wrapper_attrs["aria_labelledby"] = label_id
+        else:
+            nodes.append(Label(label, **{"for": slider_id}, cls="form-label"))
 
     nodes.extend(inputs)
 
@@ -108,4 +115,4 @@ def RangeSlider(
             input_element.attrs["aria-describedby"] = help_id
         nodes.append(Small(help_text, cls="form-text text-muted", id=help_id))
 
-    return Div(*nodes, cls="mb-3 faststrap-range-slider")
+    return Div(*nodes, **wrapper_attrs)

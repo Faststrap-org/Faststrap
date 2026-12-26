@@ -361,20 +361,21 @@ document.addEventListener('DOMContentLoaded', () => {
             container.dataset.fsSearchableInit = 'true';
 
             container.addEventListener('click', (e) => {
-                const option = e.target.closest('[data-fs-searchable-option="true"]');
+                const option = e.target.closest('[data-fs-searchable-option="true"], [data-value]');
                 if (!option || !container.contains(option)) return;
+                if (option.hasAttribute('hx-on:click')) return;
                 e.preventDefault();
 
-                const selectId = option.dataset.fsSelectId;
-                const inputId = option.dataset.fsInputId;
-                const resultsId = option.dataset.fsResultsId;
+                const selectId = option.dataset.fsSelectId || container.dataset.fsSelectId;
+                const inputId = option.dataset.fsInputId || container.dataset.fsInputId;
+                const resultsId = option.dataset.fsResultsId || container.dataset.fsResultsId;
                 if (!selectId) return;
 
                 const hiddenSelect = document.getElementById(selectId);
                 if (!hiddenSelect) return;
 
-                const value = option.dataset.fsValue || '';
-                const label = option.dataset.fsLabel || option.textContent || '';
+                const value = option.dataset.fsValue || option.dataset.value || '';
+                const label = option.dataset.fsLabel || (option.textContent || '').trim();
 
                 hiddenSelect.innerHTML = '';
                 const selectedOption = document.createElement('option');

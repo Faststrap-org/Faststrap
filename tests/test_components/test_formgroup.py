@@ -127,6 +127,8 @@ def test_formgroup_labels_nested_faststrap_control_and_preserves_caller_tree():
     assert 'aria-describedby="account-email-help account-email-feedback"' in html
     assert 'aria-invalid="true"' in html
     assert 'id="account-email-feedback"' in html
+    assert 'class="form-control is-invalid"' in html
+    assert 'cls="is-invalid"' not in html
     assert to_xml(control) == original
 
 

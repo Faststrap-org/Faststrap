@@ -166,3 +166,13 @@ def test_searchable_select_csp_safe_avoids_inline_handlers():
     assert 'data-fs-searchable-select="true"' in html
     assert 'data-fs-searchable-option="true"' in html
     assert 'data-fs-value="1"' in html
+
+
+def test_searchable_select_exposes_delegation_ids_by_default():
+    """Default mode still exposes container delegation attributes for server-returned options."""
+    select = SearchableSelect(endpoint="/api/search", name="user_id", select_id="user-select")
+    html = to_xml(select)
+    assert 'data-fs-searchable-select="true"' in html
+    assert 'data-fs-select-id="user-select"' in html
+    assert 'data-fs-input-id="user-select-input"' in html
+    assert 'data-fs-results-id="user-select-results"' in html

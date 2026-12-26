@@ -250,9 +250,13 @@ def SearchableSelect(
     user_cls = kwargs.pop("cls", "")
     all_classes = merge_classes(" ".join(base_classes), user_cls)
 
-    attrs: dict[str, Any] = {"cls": all_classes}
-    if csp_safe:
-        attrs["data_fs_searchable_select"] = "true"
+    attrs: dict[str, Any] = {
+        "cls": all_classes,
+        "data_fs_searchable_select": "true",
+        "data_fs_select_id": select_id,
+        "data_fs_input_id": input_id,
+        "data_fs_results_id": results_id,
+    }
     attrs.update(convert_attrs(kwargs))
 
     return Div(
