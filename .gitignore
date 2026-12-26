@@ -86,3 +86,11 @@ docs-audit-findings.md
 docs-implementation-plan.md
 doc_conversation.md
 SIMULATION_PLATFORM_STRATEGY.md
+
+# Local-only audits, planning, and engineering bundles
+faststrap_motion_engineering_bundle/
+internal/
+faststrap_audit_file.md
+FASTSTRAP_IMPLEMENTATION_PLAN.md
+FASTSTRAP_V0110A1_GSAP_INDEPENDENT_AUDIT.md
+IMPLEMENTATION_PLAN_FASTSTRAP_V011_GSAP_AUDIT_FINDINGS.md
